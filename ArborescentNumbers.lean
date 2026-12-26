@@ -9,3 +9,5 @@ public import ArborescentNumbers.Loop
 public import ArborescentNumbers.ExtendDerivation
 public import ArborescentNumbers.Exponential
 public import ArborescentNumbers.Ax
+public import ArborescentNumbers.FormalSeries
+public import ArborescentNumbers.ClosedSet
