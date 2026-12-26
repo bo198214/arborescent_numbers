@@ -15,6 +15,11 @@ It also contains a **topological completion of `F`**, the analogue of the step f
 Section 8 of the thesis asks for. On this completion there is exactly one continuous **third operation**
 (Definition 45), the real power `a ↑ x = x ^ |a|`.
 
+The mathematical arguments are written out in
+[*Fractional trees in Lean: An explanation of the formal proofs*](paper/fractional-trees.pdf)
+([LaTeX source](paper/fractional-trees.tex)). It can be read without knowledge of Lean and says
+where the main steps are found in the files.
+
 ## Main results
 
 ```lean
