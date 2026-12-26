@@ -24,3 +24,6 @@ public import ArborescentNumbers.Completion
 public import ArborescentNumbers.RealPower
 public import ArborescentNumbers.ThirdOperation
 public import ArborescentNumbers.HigherOperations
+public import ArborescentNumbers.FunctionTopology
+public import ArborescentNumbers.PowerLimit
+public import ArborescentNumbers.NontrivialOperations

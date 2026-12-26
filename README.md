@@ -4,16 +4,21 @@ Lean 4 / Mathlib formalisation around H. Trappmann,
 [*Arborescent Numbers: Higher Arithmetic Operations and Division Trees*](https://publishup.uni-potsdam.de/opus4-ubp/frontdoor/index/index/docId/1411)
 (University of Potsdam, 2007).
 
-The repository contains proofs of three conjectures of the thesis:
+The repository contains proofs of the following conjectures of the thesis:
 
 - **Conjecture 16**: the coppice `P°_I` of power-inverse-iterated functions is isomorphic to the
   coppice `F` of fractional trees.
 - **Conjecture 13**: `F` allows a linear coppice order.
 - **Conjecture 4**: the function `x ↦ xⁿ` on `F` is injective for each `n ≥ 1`.
+- **Conjecture 21**: `F` has a topological completion that can be heightened to a topological higher
+  operations coppice, and this with nontrivial operations on every level. It has `Hᵢ = H₄` for
+  `i ≥ 5`, which gives Conjecture 19 and the part of Conjecture 20 that concerns `F`.
 
-It also contains a **topological completion of `F`**, the analogue of the step from `ℚ₊` to `ℝ₊` that
-Section 8 of the thesis asks for. On this completion there is exactly one continuous **third operation**
-(Definition 45), the real power `a ↑ x = x ^ |a|`.
+Two **topological completions of `F`** are treated, the analogue of the step from `ℚ₊` to `ℝ₊` that
+Section 8 of the thesis asks for. The first one consists of formal power series. It has exactly one
+continuous **third operation** (Definition 45), the real power `a ↑ x = x ^ |a|`, and only trivial
+operations after that. The second one consists of functions and has nontrivial operations of every
+level.
 
 The mathematical arguments are written out in
 [*Fractional trees in Lean: An explanation of the formal proofs*](paper/fractional-trees.pdf)
@@ -29,6 +34,7 @@ theorem Arborescent.conjecture4  : Conjecture4    -- ∀ n ≥ 1, x ↦ xⁿ is 
 theorem Arborescent.exists_bilateral_completion   -- F is dense in a complete connected coppice
 theorem Arborescent.exists_third_operation        -- the third operation on it is x ^ |a|
 theorem Arborescent.higher_operations_trivial     -- from the fourth on, all are trivial
+theorem Arborescent.exists_nontrivial_hypercoppice -- another completion: none is trivial
 ```
 
 The proofs have no `sorry` and use only the standard axioms of Lean (`propext`, `Classical.choice`,
@@ -100,7 +106,22 @@ coppice. For this completion the answer is:
 - Trivial operations on `Hᵢ = {x : |x| = 1}` satisfy all conditions of Def. 45, which only excludes
   `Hᵢ = {1}`. So the conjecture is true if taken literally, but only in this degenerate way.
 
-Whether another topology on `F` allows nontrivial higher operations is open.
+## A completion with nontrivial higher operations
+
+For another topology on `F` the answer is different. Let trees converge if their sizes and all values of
+their functions on `ℝ_{>1}` converge. The completion `EvalCompletion` is the closure of `F` in the
+product of `ℝ₊` and the coppice of all increasing bijections of `ℝ_{>1}`. Its elements `a` have a size
+`|a|` and values `a(u)`, and both are continuous.
+
+- The completion contains all pairs `(r, u ↦ u ^ s)` with `r > 1` and `s > 0`. For the power `u ^ s`
+  one takes the trees `[z, …, z]` with `z = [1, …, 1]∼`: with suitable numbers of entries the sizes
+  tend to `1` and the functions to `u ^ s`.
+- Let `x_r = (r, u ↦ u ^ r)` and `Hᵢ = {x_r : r > 1}` for `i ≥ 3`. Then `a ↑₃ x_r = x_s` with
+  `s = r ^ |a|`, and `a ↑ᵢ x_r = x_s` with `s = a(r)` for `i ≥ 4`, define a topological hypercoppice.
+- No operation is trivial: `(1 ⊕ 1) ↑ᵢ x_r = x_s` with `s = r ^ r` for `i ≥ 4`.
+
+Here `Hᵢ` is only a one-parameter family, and the operations from the fourth on coincide. Whether there
+are richer higher operations is open.
 
 ## Files
 
@@ -122,6 +143,9 @@ Whether another topology on `F` allows nontrivial higher operations is open.
 | `RealPower.lean` | | real powers of slope series |
 | `ThirdOperation.lean` | Def. 45 | `n`-operations coppices, `exists_third_operation` |
 | `HigherOperations.lean` | Conj. 21 | `higher_operations_trivial`, `exists_topological_hypercoppice` |
+| `FunctionTopology.lean` | Section 8 | pointwise convergence of increasing bijections, completeness |
+| `PowerLimit.lean` | | powers `u ^ s` as limits of fractional trees |
+| `NontrivialOperations.lean` | Conj. 19, 20, 21 | `EvalCompletion`, `exists_nontrivial_hypercoppice` |
 
 Notation: the thesis' `x ⊕ y` is `x + y` and `x∼` is `x⁻¹`. In `P°_I`, `(f + g)(x) = g(x) ^ f(x)` and
 `f * g` is the composition `f ∘ g`.

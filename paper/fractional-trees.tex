@@ -29,6 +29,8 @@
 \newunicodechar{≤}{\ensuremath{\le}}
 \newunicodechar{∈}{\ensuremath{\in}}
 \newunicodechar{≠}{\ensuremath{\ne}}
+\newunicodechar{∧}{\ensuremath{\wedge}}
+\newunicodechar{ι}{\ensuremath{\iota}}
 \DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\footnotesize,xleftmargin=1em}
 \newenvironment{inlean}{\begin{leftbar}\small\noindent\textbf{In Lean.}\ }{\end{leftbar}}
 
@@ -51,6 +53,8 @@
 \newcommand{\N}{\mathbb{N}}
 \newcommand{\J}{\mathcal{J}}
 \newcommand{\T}{\mathcal{T}}
+\newcommand{\BB}{\mathcal{B}}
+\newcommand{\CC}{\mathcal{C}}
 \newcommand{\inv}{^{\sim}}
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\abs}[1]{\lvert #1\rvert}
@@ -72,8 +76,8 @@ This text accompanies the Lean project
 \begin{center}
 \url{https://github.com/bo198214/arborescent_numbers}.
 \end{center}
-The project contains formal proofs of three conjectures from the thesis \emph{Arborescent
-Numbers}~\cite{T}. It also treats a question from the last section of the thesis: is there a completion
+The project contains formal proofs of several conjectures from the thesis \emph{Arborescent
+Numbers}~\cite{T}. The main question comes from the last section of the thesis: is there a completion
 of the fractional trees, as $\R_+$ is a completion of $\Q_+$, and does it have higher operations?
 
 Lean checks that a proof is correct, but the formal proof does not easily show why a statement is
@@ -148,7 +152,21 @@ with such trivial operations exist.
 Conjecture~21 of \cite{T} says that $\F$ has a topological completion that can be heightened to a
 topological higher operations coppice. By Theorem~\ref{E} this is true for $\J$ if the definition is
 taken literally, but only in a degenerate way. In the intended sense it fails for the completion
-$\J$. Whether another topology on $\F$ does better is open.
+$\J$. With another topology on $\F$, however, it is true in the intended sense.
+
+\begin{maintheorem}[Conjecture 21 of \cite{T}]\label{F}
+There are a topology on $\F$ and a Hausdorff topological left-commutative coppice $\CC$, complete in
+its bilateral uniformity, with the following properties.
+\begin{enumerate}
+\item $\F$ is a dense subcoppice of $\CC$ with the induced bilateral uniformity, and the size extends
+to a continuous homomorphism $\CC\to\R_+$.
+\item $\CC$ is a topological $\infty$-operations coppice with $H_i=H_4$ for all $i\ge5$, and for every
+$i\ge4$ already $\F$ acts nontrivially on $H_i$.
+\end{enumerate}
+\end{maintheorem}
+
+In particular this proves Conjecture~19 of \cite{T}, which asks for a higher operations coppice with
+$H_i=H_4$ for all $i\ge5$, and the part of Conjecture~20 that concerns $\F$.
 
 \subsection{How the proofs work}
 The main tool for Theorems~\ref{A} and~\ref{C} is a criterion (Theorem~\ref{thm:criterion}): a
@@ -156,7 +174,10 @@ homomorphism from $\F$ to a left-commutative coppice is injective as soon as eac
 $[a_1,\dots,a_k]:=a_1\oplus(\cdots\oplus(a_k\oplus1)\cdots)$ determines the elements $a_i$ of the image
 up to order. For coppices of power series this becomes a statement about linear independence of
 exponentials, and it follows from Ax's theorem on the functional analogue of Schanuel's
-conjecture~\cite{Ax}. The other theorems are proved by elementary arguments with coefficients.
+conjecture~\cite{Ax}. Theorems~\ref{B}, \ref{D} and~\ref{E} are proved by elementary arguments with
+coefficients. For Theorem~\ref{F} the trees are considered as functions, and the main step is to find
+trees whose functions tend to a given power $u^s$ while their sizes tend to $1$
+(Theorem~\ref{thm:limits}).
 
 \subsection{What Lean checks, and what remains to be checked}
 Lean~\cite{Lean4} guarantees that each theorem follows from the definitions. The project is based on
@@ -199,6 +220,7 @@ $[a_1,\dots,a_k]$ & \lean{bracket} & bracket of a multiset \\
 $\T$, $\sigma$ & \lean{TSeries}, \lean{FracTree.lift TSeries} & series $X+a_2X^2+\cdots$ over $\Q$ \\
 $\J(R)$, $\iota$ & \lean{SlopeSeries R}, \lean{FracTree.toSlope} & series $aX+bX^2+\cdots$ over $R$, $a>0$ \\
 $x^t$, $a\up{i}x$ & \lean{SlopeSeries.rpow x t}, \lean{S.op i a x} & real powers, higher operations \\
+$\BB$, $\CC$ & \lean{Ciu}, \lean{EvalCompletion} & increasing bijections of $\R_{>1}$, completion of $\F$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -950,26 +972,197 @@ topological $n$-operations coppice on $\J$ for $n\ge4$. The obstruction is topol
 $\F\cong\PI$ acts on $\R_{>1}$ by $(a\oplus b)(u)=b(u)^{a(u)}$. But by Step~2 of the proof, continuity
 with respect to the topology of $\J$ forces $\abs{a\up4x}$ to depend only on $\abs a$, whereas the two
 trees $1\oplus(1\oplus1)$ and $(1\oplus1)\oplus1$ of size $3$ act by the different functions $u^{u^2}$
-and $u^{u^u}$.
+and $u^{u^u}$. In the next section the topology is changed so that this action becomes continuous.
 \end{remark}
+
+\section{A completion with nontrivial higher operations}\label{sec:nontrivial}
+
+By Theorem~\ref{A} the fractional trees are functions, and they act on $\R_{>1}$ by
+\begin{equation}\label{eq:action}
+  (a\oplus b)(u)=b(u)^{a(u)},\qquad (ab)(u)=a(b(u)).
+\end{equation}
+This has the form of a fourth operation if the exponent $a(u)$ is the size of some element. By
+Theorem~\ref{thm:trivial} it does not lead to a continuous operation on $\J$. So we now choose a
+topology on $\F$ in which the sizes \emph{and} the values of the functions are continuous.
+
+\subsection{The coppice \texorpdfstring{$\CC$}{C}}
+Let $\BB$ be the left-commutative coppice of all increasing bijections of $\R_{>1}$
+(Section~\ref{sec:coppices}, Example~(b)), with the topology of pointwise convergence. The product
+$\R_+\times\BB$ with componentwise operations is again a left-commutative coppice. The canonical
+homomorphism $\F\to\R_+\times\BB$ is
+\[
+  \varepsilon(t)=(\abs t,\pi(t)),
+\]
+and it is injective by Theorem~\ref{A}.
+
+\begin{definition}
+$\CC$ is the closure of $\varepsilon(\F)$ in $\R_+\times\BB$. For $a=(r,f)\in\CC$ we write $\abs a=r$
+and $a(u)=f(u)$.
+\end{definition}
+
+\begin{theorem}\label{thm:evalcompletion}
+$\CC$ is a Hausdorff topological left-commutative coppice and is complete in its bilateral uniformity.
+The size $\CC\to\R_+$, $a\mapsto\abs a$, is a continuous homomorphism, and the evaluation
+$\CC\times\R_{>1}\to\R_{>1}$, $(a,u)\mapsto a(u)$, is continuous.
+\end{theorem}
+
+\begin{proof}
+\emph{Continuity.} We first show that the evaluation $\BB\times\R_{>1}\to\R_{>1}$ is continuous. Let
+$f_i\to f$ and $u_i\to u$. If $b<f(u)$, there is an $m<u$ with $b<f(m)$. Eventually $f_i(m)>b$ and
+$u_i>m$, so $f_i(u_i)>b$. Upper bounds are treated in the same way. Hence composition and $g(u)^{f(u)}$
+are continuous in $(f,g)$. The inversion is continuous because $b<f\inv(y)$ is equivalent to
+$f(b)<y$, and $f\inv(y)<b$ to $y<f(b)$; for fixed $b$ and $y$ these are open conditions on $f$. So
+$\BB$ is a topological coppice, and clearly it is Hausdorff. The same is true of $\R_+$, hence of the
+product, and by continuity the closure of a subcoppice is a subcoppice.
+
+\emph{Completeness.} The logarithm shows that $\R_+$ is complete, and a closed subgroup of a product
+of complete groups is complete. So it remains to consider $\BB$. Let $(f_i)$ be a net in $\BB$ with
+$f_i\inv f_j\to1$ and $f_jf_i\inv\to1$. It is enough to find a convergent subnet.
+
+If $x<b$, then $f_i\inv(f_j(x))<b$ and so $f_j(x)<f_i(b)$ for all sufficiently large $i,j$; in the
+same way $f_i(a)<f_j(x)$ if $a<x$. So for fixed $x$ the values $f_j(x)$ eventually stay in a compact
+interval of $\R_{>1}$. After passing to a subnet, $f_j(x)$ converges for every $x$ to some
+$\varphi(x)\in\R_{>1}$. The function $\varphi$ is strictly increasing: if $x<a<b<y$, then
+$\varphi(x)\le f_i(a)<f_i(b)\le\varphi(y)$ for a suitable $i$. The same argument for the inverses gives
+a subnet for which moreover $f_j\inv(y)$ converges to $\psi(y)$ with a strictly increasing function
+$\psi$.
+
+If $\varphi(x)<y$, then eventually $f_j(x)<y$, hence $x<f_j\inv(y)$, and so $x\le\psi(y)$. In the same
+way $\varphi(x)>y$ implies $x\ge\psi(y)$. Now suppose $\varphi(\psi(y))<y$. Choose $z$ with
+$\varphi(\psi(y))<z<y$. Then $\psi(y)\le\psi(z)<\psi(y)$, a contradiction. The case
+$\varphi(\psi(y))>y$ is symmetric. So $\varphi$ is surjective, $\varphi\in\BB$, and the subnet
+converges to $\varphi$.
+\end{proof}
+
+So $\F$, with the topology in which $t_i\to t$ means $\abs{t_i}\to\abs t$ and $t_i(u)\to t(u)$ for
+all $u>1$, is a Hausdorff coppice with the bilateral completion $\CC$.
+
+\subsection{Powers as limits of trees}
+The higher operations need elements of $\CC$ with a prescribed size and a prescribed power function.
+
+\begin{theorem}\label{thm:limits}
+$(r,\,u\mapsto u^s)\in\CC$ for all $r>1$ and $s>0$.
+\end{theorem}
+
+\begin{proof}
+\emph{Step 1: $(1,u^s)\in\CC$ for all $s>0$.} Since $(1,u^{1/s})$ is the inverse of $(1,u^s)$, we may
+assume $s=e^c$ with $c\ge0$. Let $z_n=[1,\dots,1]\inv\in\F$ with $n$ entries $1$. The tree
+$[1,\dots,1]$ has the size $n+1$ and represents $u^{u^n}$. So $\abs{z_n}=1/(n+1)$, and $z=z_n(u)$ is
+the solution of $z^{z^n}=u$. For fixed $u$ let $L=\ln u$ and $\zeta_n=\ln z_n(u)>0$. Then
+\[
+  \zeta_n\,e^{n\zeta_n}=L .
+\]
+This implies $n\zeta_n^2\le L$ and so $\zeta_n\to0$. It follows that $n\zeta_n=\ln(L/\zeta_n)\to\infty$.
+Let $v>1$ be a second number, $M=\ln v$ and $\xi_n=\ln z_n(v)$. Taking logarithms and subtracting we
+get
+\[
+  \ln\frac{\zeta_n}{\xi_n}+n\xi_n\Bigl(\frac{\zeta_n}{\xi_n}-1\Bigr)=\ln L-\ln M .
+\]
+The two summands on the left have the same sign. So
+$\abs{\zeta_n/\xi_n-1}\le\abs{\ln L-\ln M}/(n\xi_n)\to0$, that is, the quotient $\zeta_n/\xi_n$ tends
+to $1$.
+
+Now choose $v=2$, let $m_n$ be the integral part of $c/\xi_n$ and
+\[
+  t_n=[z_n,\dots,z_n]\quad\text{with $m_n$ entries.}
+\]
+Then $m_n\xi_n\to c$, and therefore $m_n\zeta_n\to c$ for every $u$. The size satisfies
+\[
+  1\le\abs{t_n}=1+\frac{m_n}{n+1}\le1+\frac c{n\xi_n}\to1,
+\]
+and the function is $t_n(u)=u^{z_n(u)^{m_n}}=u^{\exp(m_n\zeta_n)}\to u^{e^c}$. So
+$\varepsilon(t_n)\to(1,u^s)$.
+
+\emph{Step 2: $(r,\id)\in\CC$ for all $r>1$.} Let $t\in\F$ and $p_n=(1,u^{1/n})\in\CC$. Then
+\[
+  p_n\,\varepsilon(t)\oplus1=\bigl(\abs t+1,\;u^{(t(u)^{1/n})}\bigr)\to(\abs t+1,\id).
+\]
+Since $\abs t$ takes all positive rational values and $\CC$ is closed, the claim follows.
+
+\emph{Step 3.} $(r,u^s)=(r,\id)\,(1,u^s)$.
+\end{proof}
+
+\subsection{The operations}
+For $r>1$ let $x_r=(r,\,u\mapsto u^r)$. By Theorem~\ref{thm:limits} this is an element of $\CC$. Note
+that $x_rx_s=x_{rs}$ and $\abs{x_r}=r$. For all $i\ge3$ let $H_i=\{x_r:r>1\}$ and
+\begin{equation}\label{eq:operations}
+  a\up3x_r=x_{r^{\abs a}},\qquad a\up{i}x_r=x_{a(r)}\quad(i\ge4).
+\end{equation}
+
+\begin{theorem}\label{thm:nontrivial}
+With \eqref{eq:operations} $\CC$ is a topological $\infty$-operations coppice. For $i\ge4$ one has
+$H_i=H_4$ and $2\up{i}x\ne x$ for all $x\in H_i$.
+\end{theorem}
+
+\begin{proof}
+Condition~(3) of Definition~\ref{def:nops} holds because $r\mapsto r^{\abs a}$ and $r\mapsto a(r)$ are
+actions of the group $\CC$ on $\R_{>1}$. Condition~(2) for $i=3$ is
+$x_{r^{\abs a+\abs b}}=x_{r^{\abs a}}\,x_{r^{\abs b}}$. For $i\ge4$ the left-hand side is
+$x_{b(r)^{a(r)}}$ by \eqref{eq:action}, and the right-hand side is
+\begin{align*}
+  x_{a(r)}\up3x_{b(r)}&=x_{b(r)^{a(r)}} &&\text{for $i=4$, since $\abs{x_{a(r)}}=a(r)$,}\\
+  x_{a(r)}\up{i-1}x_{b(r)}&=x_{b(r)^{a(r)}} &&\text{for $i\ge5$, since $x_{a(r)}(u)=u^{a(r)}$.}
+\end{align*}
+Condition~(1) is clear. The number $r=\abs{x_r}$ depends continuously on $x_r$, and $x_r$ depends
+continuously on $r$. So the operations are continuous by Theorem~\ref{thm:evalcompletion}. Finally
+$2\up{i}x_r=x_{r^r}$, and $r^r>r$ for $r>1$.
+\end{proof}
+
+Theorems~\ref{thm:evalcompletion} and~\ref{thm:nontrivial} prove Theorem~\ref{F}. The proof shows why
+$x_r$ has two components: the size $r$ is needed for the step from the fourth to the third operation,
+and the function $u^r$ for all later steps. The trees $1\oplus(1\oplus1)$ and $(1\oplus1)\oplus1$ have
+the same size, but in contrast to $\J$ they may act on $H_4$ by the different functions $u^{u^2}$ and
+$u^{u^u}$, because $\abs{a\up4x}$ does not depend on $\abs a$ alone.
+
+\begin{inlean}
+The topology on $\BB$ (\lean{Ciu}) is in \lean{FunctionTopology}. The continuity of the evaluation is
+\lean{Ciu.tendsto\_apply}, and the completeness is \lean{Ciu.completeSpace\_bilateral}. There a net
+with a convergent subnet is replaced by a Cauchy filter and an ultrafilter
+(\lean{Ciu.exists\_strictMono\_limit}).
+
+The file \lean{PowerLimit} contains Theorem~\ref{thm:limits} (\lean{FracTree.mem\_evalClosure}). The map
+$\varepsilon$ is \lean{FracTree.toEval}, $[a,\dots,a]$ is \lean{FracTree.rep a m}, and the number
+$\zeta_n$ is \lean{FracTree.zeta u n}. The facts about $\zeta_n$ are \lean{tendsto\_zeta},
+\lean{tendsto\_mul\_zeta} and \lean{tendsto\_zeta\_div}. Step~1 is
+\lean{FracTree.exists\_tendsto\_power} and \lean{FracTree.one\_power\_mem}, Step~2 is
+\lean{FracTree.size\_add\_one\_mem} and \lean{FracTree.size\_mem}.
+
+In \lean{NontrivialOperations} the coppice $\CC$ is \lean{EvalCompletion}, $x_r$ is
+\lean{EvalCompletion.pt r}, and the $\infty$-operations coppice is \lean{EvalCompletion.operations}.
+Theorem~\ref{F} is \lean{exists\_nontrivial\_hypercoppice}. Its last lines are
+\begin{leancode}
+  S.IsTopological ∧ (∀ i, 5 ≤ i → S.sort i = S.sort 4) ∧
+  ∀ i, 4 ≤ i → ∃ a : FracTree, ∀ x ∈ S.sort i, S.op i (ι a) x ≠ x
+\end{leancode}
+where \lean{ι} is the embedding of $\F$.
+\end{inlean}
 
 \section{Open questions}\label{sec:questions}
 
 \begin{enumerate}
-\item \emph{Other topologies.} Is there a topology on $\F$ whose completion admits a nontrivial
-continuous fourth operation? This is Conjecture~21 of \cite{T} in the intended sense. The proof of
-Theorem~\ref{thm:trivial} uses that $\J$ contains the sums $a+q$, that is, that trees of equal size
-are connected by limits, and that the slope is continuous. A suitable topology has to avoid this.
+\item \emph{Richer higher operations.} In Theorem~\ref{F} the sets $H_i$, $i\ge3$, consist only of the
+elements $x_r$, and the operations from the fourth on coincide. Is there a completion of $\F$ with
+nontrivial operations on larger sets $H_i$, for example with $H_3=H$ as in Theorem~\ref{D}, or one in
+which the fourth and the fifth operation are different?
+
+\item \emph{What is $\CC$?} We expect that $\CC=\R_+\times\BB$, that is, every pair of a positive
+number and an increasing bijection of $\R_{>1}$ is a limit of fractional trees. Sketch: from
+Theorem~\ref{thm:limits} we have $(r,\id)\in\CC$ for all $r>0$, so it is enough that the image $G$ of
+$\CC$ in $\BB$ is dense. In the coordinate $y=\ln u$ the group $G$ contains with $g_1,\dots,g_k$ also
+$y\,e^{c_1g_1(y)+\cdots+c_kg_k(y)}$ for all $c_i>0$. Differentiation with respect to the $c_i$ at $0$
+shows that the closed linear span of $G$ contains $y\,p(y)$ for all polynomials $p$, hence all
+continuous functions on $(0,\infty)$, with uniform convergence on compact sets. So every vector field
+with compact support is approximated by linear combinations of the fields $y\,g(y)\,\partial_y$,
+$g\in G$, and its flow by products of the elements $y\,e^{cg(y)}$ and their inverses. Such flows
+generate a dense subgroup of $\BB$. This argument is \emph{not} formalised.
 
 \item \emph{General completions.} Conjecture~18 of \cite{T} says that every Hausdorff coppice has a
-bilateral completion. We have only treated one example.
+bilateral completion. We have only treated two topologies on $\F$.
 
-\item \emph{Existence of nontrivial higher operations.} Conjectures~19 and~20 of \cite{T} ask for
-higher operations coppices without a topology in which $H_i=H_4$ for all $i\ge5$; in
-Conjecture~20 the initial coppice and $\F$ should be embeddable. Taken literally, Conjecture~19 and
-the part of Conjecture~20 that concerns $\F$ already follow from Theorem~\ref{C} and
-Proposition~\ref{prop:degenerate}. As above, this is only the degenerate solution, and one should add
-a condition that excludes trivial actions.
+\item \emph{The initial coppice.} In Conjecture~20 of \cite{T} not only $\F$ but also the initial
+coppice (without left-commutativity) should be embeddable into a higher operations coppice with
+$H_i=H_4$ for all $i\ge5$. This part is open. The coppice $\CC$ is not sufficient, because all its
+subcoppices are left-commutative.
 
 \item \emph{Behaviour at infinity.} Conjecture~15 of \cite{T} says that $\PI$ is linearly ordered by
 the values of the functions for $x\to\infty$, and Conjecture~17 says that every function in $\PI$
@@ -988,7 +1181,7 @@ Table~\ref{tab:lean} lists the formal counterparts of the main statements and th
 are found.
 
 \begin{table}[H]
-\centering
+\centering\small
 \caption{Formal counterparts of the main statements.}\label{tab:lean}
 \medskip
 \begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
@@ -1015,6 +1208,13 @@ Theorems~\ref{E}, \ref{thm:trivial} & \lean{higher\_operations\_trivial}, \lean{
   & \lean{HigherOperations} \\
 Proposition~\ref{prop:degenerate} & \lean{exists\_topological\_hypercoppice}
   & \lean{HigherOperations} \\
+Theorem~\ref{thm:evalcompletion} & \lean{EvalCompletion.completeSpace\_bilateral},
+  \lean{EvalCompletion.continuous\_size}, \lean{EvalCompletion.continuous\_eval}
+  & \lean{NontrivialOperations} \\
+Theorem~\ref{thm:limits} & \lean{FracTree.mem\_evalClosure} & \lean{PowerLimit} \\
+Theorem~\ref{thm:nontrivial} & \lean{EvalCompletion.operations},
+  \lean{EvalCompletion.op\_two\_pt\_ne} & \lean{NontrivialOperations} \\
+Theorem~\ref{F} & \lean{exists\_nontrivial\_hypercoppice} & \lean{NontrivialOperations} \\
 \bottomrule
 \end{tabularx}
 \end{table}

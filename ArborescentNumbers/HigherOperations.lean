@@ -22,7 +22,8 @@ Let the completion `SlopeSeries ℝ` of `F` be a topological `n`-operations copp
    same holds for all higher operations.
 
 Such trivial operations satisfy all conditions of Definition 45.  So Conjecture 21, taken literally,
-is true for this completion, but only in this degenerate way.
+is true for this completion, but only in this degenerate way.  For another topology on `F` there are
+nontrivial operations, see `exists_nontrivial_hypercoppice`.
 -/
 
 @[expose] public section
