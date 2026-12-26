@@ -1,0 +1,1043 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage{booktabs,tabularx,float}
+\usepackage{framed}
+\usepackage{fancyvrb}
+\usepackage{newunicodechar}
+\usepackage[hidelinks]{hyperref}
+
+\setlist[enumerate,1]{label=\textup{(\arabic*)},topsep=3pt,itemsep=2pt,parsep=0pt}
+\emergencystretch=2em
+
+% characters in Lean code
+\newunicodechar{ℝ}{\ensuremath{\mathbb{R}}}
+\newunicodechar{ℕ}{\ensuremath{\mathbb{N}}}
+\newunicodechar{∞}{\ensuremath{\infty}}
+\newunicodechar{∀}{\ensuremath{\forall}}
+\newunicodechar{∃}{\ensuremath{\exists}}
+\newunicodechar{→}{\ensuremath{\to}}
+\newunicodechar{↦}{\ensuremath{\mapsto}}
+\newunicodechar{≃}{\ensuremath{\simeq}}
+\newunicodechar{ᶜ}{\ensuremath{{}^{c}}}
+\newunicodechar{∘}{\ensuremath{\circ}}
+\newunicodechar{≤}{\ensuremath{\le}}
+\newunicodechar{∈}{\ensuremath{\in}}
+\newunicodechar{≠}{\ensuremath{\ne}}
+\DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\footnotesize,xleftmargin=1em}
+\newenvironment{inlean}{\begin{leftbar}\small\noindent\textbf{In Lean.}\ }{\end{leftbar}}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\F}{\mathbb{F}}
+\newcommand{\PI}{\mathbb{P}^{\circ}_{I}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\J}{\mathcal{J}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\inv}{^{\sim}}
+\newcommand{\id}{\mathrm{id}}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\up}[1]{\mathbin{\uparrow_{#1}}}
+\newcommand{\spanZ}[1]{\langle #1\rangle_{\Z}}
+\newcommand{\lean}[1]{\texttt{#1}}
+\DeclareMathOperator{\Der}{Der}
+
+\title{\textbf{Fractional trees in Lean}\\[4pt]\large An explanation of the formal proofs}
+\author{Henryk Trappmann\\[2pt]\normalsize with Claude (AI model by Anthropic)}
+\date{}
+
+\begin{document}
+\maketitle
+
+\section{About this text}
+
+This text accompanies the Lean project
+\begin{center}
+\url{https://github.com/bo198214/arborescent_numbers}.
+\end{center}
+The project contains formal proofs of three conjectures from the thesis \emph{Arborescent
+Numbers}~\cite{T}. It also treats a question from the last section of the thesis: is there a completion
+of the fractional trees, as $\R_+$ is a completion of $\Q_+$, and does it have higher operations?
+
+Lean checks that a proof is correct, but the formal proof does not easily show why a statement is
+true. This is what the text explains. Each section presents the mathematical argument in the usual
+way. Boxes headed ``In Lean'' say where the argument is found in the project and where the formal
+version differs from the text. Without the boxes the text can be read without knowledge of Lean.
+
+\subsection{What is proved}
+
+A \emph{coppice} is a group $X$ with an additional operation $\oplus$ over which the multiplication
+is right-distributive,
+\[
+  (r\oplus s)\,t = rt\oplus st .
+\]
+Nothing else is required of $\oplus$, neither associativity nor commutativity. A coppice is
+\emph{left-commutative} if $a\oplus(b\oplus c)=b\oplus(a\oplus c)$. The coppice $\F$ of
+\emph{fractional trees} is the initial left-commutative coppice. It plays the role of the positive
+rational numbers for the power operation: for an associative operation the terms formed from one
+variable are counted by the positive integers, but for the power $x^y$ the different bracketings have
+to be distinguished. The role of the integers is then taken by trees, which are multiplied by
+substitution, and $\F$ is obtained by allowing inverses.
+
+A natural left-commutative coppice consists of functions. Let $\PI$ be the smallest set of functions
+$\R_{>1}\to\R_{>1}$ that contains the identity and is closed under $f^g$, composition and inversion
+(the \emph{power-inverse-iterated} functions). With $(f\oplus g)(x)=g(x)^{f(x)}$ and composition as
+multiplication it is a left-commutative coppice. Its elements are the functions represented by
+fractional trees.
+
+\begin{maintheorem}[Conjecture 16 of \cite{T}]\label{A}
+The canonical homomorphism $\pi\colon\F\to\PI$ is an isomorphism.
+\end{maintheorem}
+
+\begin{maintheorem}[Conjectures 13 and 4 of \cite{T}]\label{B}
+$\F$ has a linear order that is compatible with $\oplus$ and with the multiplication on both sides.
+Consequently $x\mapsto x^n$ is injective on $\F$ for every $n\ge1$.
+\end{maintheorem}
+
+The linear order does not lead to a completion, because a group that is complete with respect to a
+directed order is commutative \cite[Prop.~132]{T}. One needs a topology. Let
+$\abs{\cdot}\colon\F\to\Q_+$ be the \emph{size}, the canonical homomorphism to the commutative coppice
+$\Q_+$.
+
+\begin{maintheorem}\label{C}
+Let $\J$ be the set of formal power series $aX+bX^2+\cdots$ with real coefficients and $a>0$, with
+composition as multiplication, $\varphi\oplus\psi=\psi+e^{\varphi}-1$, and the topology of
+convergence of all coefficients.
+\begin{enumerate}
+\item $\J$ is a connected Hausdorff topological left-commutative coppice and is complete in its
+bilateral uniformity.
+\item The canonical homomorphism $\iota\colon\F\to\J$ is injective and has dense image.
+\item The slope $aX+bX^2+\cdots\mapsto a$ is a continuous homomorphism of $\J$ onto $\R_+$, and it
+extends the size: the slope of $\iota(t)$ is $\abs t$.
+\end{enumerate}
+\end{maintheorem}
+
+An \emph{$n$-operations coppice} \cite[Def.~45]{T} has further operations $\up3,\up4,\dots$, where
+$a\up{i}x$ is defined for $x$ in a subset $H_i$, related by
+$(a\oplus b)\up{i}x=(a\up{i}x)\up{i-1}(b\up{i}x)$ (see Definition~\ref{def:nops}).
+
+\begin{maintheorem}\label{D}
+Every $x\in\J$ has real powers $x^t$, and $a\up3x=x^{\abs a}$ makes $\J$ a topological $3$-operations
+coppice with $H_3=\J$. It is the only possible continuous third operation: in every topological
+$n$-operations coppice on $\J$, $n\ge3$, one has $a\up3x=x^{\abs a}$ for all $x\in H_3$.
+\end{maintheorem}
+
+\begin{maintheorem}\label{E}
+In every topological $n$-operations coppice on $\J$ all operations from the fourth on are trivial:
+$a\up{i}x=x$ for $4\le i\le n$. On the other hand, topological $\infty$-operations coppices on $\J$
+with such trivial operations exist.
+\end{maintheorem}
+
+Conjecture~21 of \cite{T} says that $\F$ has a topological completion that can be heightened to a
+topological higher operations coppice. By Theorem~\ref{E} this is true for $\J$ if the definition is
+taken literally, but only in a degenerate way. In the intended sense it fails for the completion
+$\J$. Whether another topology on $\F$ does better is open.
+
+\subsection{How the proofs work}
+The main tool for Theorems~\ref{A} and~\ref{C} is a criterion (Theorem~\ref{thm:criterion}): a
+homomorphism from $\F$ to a left-commutative coppice is injective as soon as each element
+$[a_1,\dots,a_k]:=a_1\oplus(\cdots\oplus(a_k\oplus1)\cdots)$ determines the elements $a_i$ of the image
+up to order. For coppices of power series this becomes a statement about linear independence of
+exponentials, and it follows from Ax's theorem on the functional analogue of Schanuel's
+conjecture~\cite{Ax}. The other theorems are proved by elementary arguments with coefficients.
+
+\subsection{What Lean checks, and what remains to be checked}
+Lean~\cite{Lean4} guarantees that each theorem follows from the definitions. The project is based on
+the library Mathlib~\cite{mathlib}, contains no unproved assumptions (\lean{sorry}), and uses only the
+standard axioms of Lean (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}). All theorems,
+propositions and lemmas of this text are formalised; the remarks, the motivations and the discussion
+in Section~\ref{sec:questions} are not.
+
+What Lean cannot know is whether the definitions express what is meant. This remains to be checked by
+the reader, and it needs only a few definitions. The most important ones are shown in the boxes of
+Sections~\ref{sec:coppices}, \ref{sec:order} and~\ref{sec:third}.
+
+After installing Lean the proofs can be checked with
+\begin{leancode}
+lake exe cache get
+lake build
+\end{leancode}
+in the project folder; the first command downloads the compiled library. In a Lean file that begins
+with \lean{import ArborescentNumbers} the command
+\begin{leancode}
+#print axioms Arborescent.conjecture16
+\end{leancode}
+shows the axioms used by the proof of Conjecture~16.
+
+\subsection{Notation}
+All names of the project are in the namespace \lean{Arborescent}. The files are in the folder
+\lean{ArborescentNumbers}; we give their names without the ending \lean{.lean}. In Lean the notation
+is as follows. Note that \lean{+} is in general neither commutative nor associative. In the boxes we
+sometimes omit a further namespace such as \lean{SlopeSeries} if it is clear from the context.
+
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Text & Lean & \\
+\midrule
+$x\oplus y$, $xy$, $x\inv$ & \lean{x + y}, \lean{x * y}, \lean{x\textsuperscript{-1}} & operations of a coppice \\
+$\F$, $\abs t$ & \lean{FracTree}, \lean{FracTree.size} & fractional trees and their size \\
+$\PI$, $\pi$ & \lean{PowInvFun}, \lean{toPowInvFun} & power-inverse-iterated functions \\
+$[a_1,\dots,a_k]$ & \lean{bracket} & bracket of a multiset \\
+$\T$, $\sigma$ & \lean{TSeries}, \lean{FracTree.lift TSeries} & series $X+a_2X^2+\cdots$ over $\Q$ \\
+$\J(R)$, $\iota$ & \lean{SlopeSeries R}, \lean{FracTree.toSlope} & series $aX+bX^2+\cdots$ over $R$, $a>0$ \\
+$x^t$, $a\up{i}x$ & \lean{SlopeSeries.rpow x t}, \lean{S.op i a x} & real powers, higher operations \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\subsection{Who did what}
+The definitions and the conjectures come from the author's thesis. The author asked the questions and
+chose the direction, in particular the steps to a topological completion and to a third operation. The
+proofs, their formalisation in Lean and this text were written by Claude, an AI model by Anthropic, in
+a conversation with the author. The formal proofs are checked by Lean. The text is not; if it
+disagrees with the Lean files, the files are decisive.
+
+\section{Coppices and fractional trees}\label{sec:coppices}
+
+We write $r\inv$ for the inverse of $r$ in a coppice. A homomorphism of coppices respects $1$,
+$\oplus$, multiplication and inversion.
+
+\begin{definition}
+$\F$ is the initial left-commutative coppice: the set of closed terms in $1$, $\oplus$, $\cdot$ and
+$\inv$ modulo the smallest congruence that contains the equations of a left-commutative coppice. Its
+elements are called \emph{fractional trees}.
+\end{definition}
+
+So for every left-commutative coppice $X$ there is exactly one homomorphism $\F\to X$, the
+\emph{canonical} one, and a property holds for all elements of $\F$ if it holds for $1$ and is
+inherited by $r\oplus s$, $rs$ and $r\inv$. We refer to the latter as \emph{induction on trees}. We
+write $2=1\oplus1$.
+
+\subsection*{Examples}
+(a) The positive elements $\Q_+$ and $\R_+$ of $\Q$ and $\R$ with the usual operations are
+left-commutative coppices. The \emph{size} $\abs{\cdot}\colon\F\to\Q_+$ is the canonical
+homomorphism. It is surjective, since its image contains $1$ and is closed under sums, products and
+inverses.
+
+(b) The increasing bijections of $\R_{>1}$ form a left-commutative coppice with composition as
+multiplication and $(f\oplus g)(x)=g(x)^{f(x)}$. Left-commutativity holds because
+$(h^g)^f=(h^f)^g$, and right-distributivity because both sides of $(f\oplus g)\circ h=(f\circ
+h)\oplus(g\circ h)$ are $g(h(x))^{f(h(x))}$. The subcoppice generated by $\id$ is $\PI$, and
+$\pi\colon\F\to\PI$ denotes the canonical homomorphism. It is surjective by definition.
+
+\subsection*{Brackets}
+Let $X$ be a left-commutative coppice, $A=\{a_1,\dots,a_k\}$ a finite multiset in $X$ and $z\in X$.
+By left-commutativity
+\[
+  A\oplus z := a_1\oplus(a_2\oplus(\cdots\oplus(a_k\oplus z)\cdots))
+\]
+does not depend on the order of the $a_i$. We write $[A]=[a_1,\dots,a_k]=A\oplus1$. Clearly
+\begin{equation}\label{eq:shift}
+  A\oplus(B\oplus z)=(A\uplus B)\oplus z,\qquad (A\oplus z)\,w = Aw\oplus zw,\qquad
+  r\oplus s=[rs\inv]\,s,
+\end{equation}
+where $Aw=\{a_1w,\dots,a_kw\}$. In $\PI$ we have $[f_1,\dots,f_k]=\id^{f_1\cdots f_k}$, with the
+product of the values in the exponent.
+
+\begin{inlean}
+The files are \lean{Coppice}, \lean{FractionalTree}, \lean{PowerInverseIterated}, \lean{Conjecture16}
+and \lean{Word}. A coppice is a group with an addition:
+\begin{leancode}
+class Coppice (X : Type*) extends Group X, Add X where
+  protected right_distrib : ∀ r s t : X, (r + s) * t = r * t + s * t
+
+class LcCoppice (X : Type*) extends Coppice X where
+  protected add_left_comm : ∀ a b c : X, a + (b + c) = b + (a + c)
+\end{leancode}
+\lean{FracTree} is the quotient of the type \lean{CTerm} of terms by the relation \lean{CTerm.Rel}, the
+smallest congruence that contains the five equations. Its universal property is
+\lean{FracTree.existsUnique\_hom}, and \lean{FracTree.induction} is the induction on trees.
+
+\lean{PowInvFun} is the subcoppice generated by the identity in the coppice of all order automorphisms
+of $\R_{>1}$. That this is the set of functions of \cite[Def.~19]{T} is proved separately
+(\lean{PowInvFun.exists\_iff\_literal}). The definition is repeated there word for word:
+\begin{leancode}[fontsize=\scriptsize]
+inductive Literal : (R1 → R1) → Prop
+  | id : Literal id
+  | pow {f g} : Literal f → Literal g → Literal fun x => R1.pow (f x) (g x)
+  | comp {f g} : Literal f → Literal g → Literal (f ∘ g)
+  | inv {f g} : Literal f → Function.LeftInverse g f → Function.RightInverse g f → Literal g
+\end{leancode}
+Conjecture~16 is the statement that there is an isomorphism of coppices:
+\begin{leancode}
+def Conjecture16 : Prop := Nonempty (FracTree ≃ᶜ PowInvFun)
+\end{leancode}
+By \lean{conjecture16\_iff\_injective} this is equivalent to the injectivity of $\pi$. The element
+$A\oplus z$ is \lean{shift A z}; it is defined for multisets, so the independence of the order is
+built in.
+\end{inlean}
+
+\section{A criterion for injectivity}\label{sec:criterion}
+
+\begin{theorem}\label{thm:criterion}
+Let $\rho\colon\F\to Y$ be a homomorphism to a left-commutative coppice. Suppose that for all finite
+multisets $A,B$ of elements of $\rho(\F)$ the equation $[A]=[B]$ implies $A=B$. Then $\rho$ is
+injective.
+\end{theorem}
+
+For $Y=\PI$ this is the essential direction of \cite[Prop.~128]{T}. The idea: an element of the kernel
+is written as a word $w$ in the letters $x\oplus1$ and $(x\oplus1)\inv$. The assumption provides a
+matching between the inverted and the non-inverted letters, and each matched pair belongs to a shorter
+word in the kernel. So one can use induction.
+
+\begin{proof}
+A \emph{letter} is one of the symbols $[x]$ (positive) and $[x]\inv$ (negative), where $x$ is a word;
+a \emph{word} is a finite sequence of letters. This is a recursive definition that starts with the
+empty word. A word has a value in $\F$; we do not distinguish between a word and its value where no
+confusion can arise. The \emph{size} of a word is the total number of its letters, including the
+letters inside letters. By \eqref{eq:shift} every fractional tree is the value of a word: the empty
+word has the value $1$, products correspond to concatenation, the inverse of a word is obtained by
+reversing it and changing all signs, and $r\oplus s=[rs\inv]\,s$.
+
+It is enough to show that $\rho(w)=1$ implies $w=1$ in $\F$ for all words $w$. We use induction on
+the size of $w$. Let $w=l_1\cdots l_k$, let $x_i$ be the word inside $l_i$, let $p_i\in\F$ be the
+value of $l_{i+1}\cdots l_k$, and let $c=p_0$ be the value of $w$. Then $p_k=1$ and
+\begin{equation}\label{eq:letters}
+  p_{i-1}=b_i\oplus p_i,\quad b_i:=x_ip_i\quad(l_i=[x_i]),\qquad
+  p_i=a_i\oplus p_{i-1},\quad a_i:=x_ip_{i-1}\quad(l_i=[x_i]\inv).
+\end{equation}
+Let $N$ be the multiset of the $a_i$ for the negative letters and $P$ the multiset of the $b_i$ for
+the positive letters. Adding the letters one after the other from right to left, we obtain from
+\eqref{eq:letters}
+\begin{equation}\label{eq:NP}
+  N\oplus c=[P].
+\end{equation}
+Since $\rho(c)=1$, this gives $[\rho(N)]=[\rho(P)]$ and hence $\rho(N)=\rho(P)$. So there is a
+bijection $i\mapsto i'$ from the negative to the positive positions with $\rho(a_i)=\rho(b_{i'})$.
+
+\smallskip
+\emph{Claim: $a_i=b_{i'}$ if $i'<i$, and $a_i=b_{i'}c$ if $i<i'$.}
+
+\emph{Case $i'<i$.} Let $v=l_{i'+1}\cdots l_{i-1}$. Then $p_{i'}=vp_{i-1}$, so
+$\rho(x_i)\rho(p_{i-1})=\rho(x_{i'})\rho(v)\rho(p_{i-1})$ and $\rho(x_i\inv x_{i'}v)=1$. The word
+$x_i\inv x_{i'}v$ is made up of disjoint parts of $w$ and does not contain the outer brackets of
+$l_i$ and $l_{i'}$, so it has smaller size than $w$. By induction $x_i=x_{i'}v$ in $\F$, and
+$a_i=x_ip_{i-1}=x_{i'}vp_{i-1}=b_{i'}$.
+
+\emph{Case $i<i'$.} Let $u=l_1\cdots l_{i-1}$ and $t=l_{i'+1}\cdots l_k$. Then $c=up_{i-1}$, so
+$\rho(p_{i-1})=\rho(u)\inv$, and $p_{i'}=t$. Hence $\rho(x_i\inv x_{i'}tu)=1$. Again the word has
+smaller size than $w$, so $x_i=x_{i'}tu$ in $\F$, and $a_i=x_iu\inv c=x_{i'}tc=b_{i'}c$. This proves
+the claim.
+
+\smallskip
+Let $Z$ be the multiset of the $b_{i'}$ with $i<i'$. By the claim
+\begin{equation}\label{eq:Z}
+  N\uplus Z=Zc\uplus P .
+\end{equation}
+We now compute $Zc\oplus c$ by reading $w$ from left to right. We start with $Zc\oplus p_0$. At a
+positive letter we use $M\oplus p_{i-1}=M\oplus(b_i\oplus p_i)=(M\uplus\{b_i\})\oplus p_i$. At a
+negative letter we use $M\oplus p_{i-1}=M'\oplus(a_i\oplus p_{i-1})=M'\oplus p_i$, where
+$M=M'\uplus\{a_i\}$. This is possible because $a_i$ is contained in $M$ when it is needed: for each
+negative $j\le i$ the element $a_j$ is matched either with an element of $Zc$ (if $j<j'$) or with
+$b_{j'}$ for a position $j'<j\le i$ that has already been passed, and different $j$ use different
+elements. At the end we arrive at
+$M\oplus p_k=[M]$ with $M\uplus N=Zc\uplus P$, so $M=Z$ by \eqref{eq:Z}. Together with
+\eqref{eq:shift},
+\[
+  [Z]\,c = Zc\oplus c=[Z],
+\]
+and therefore $c=1$.
+\end{proof}
+
+\begin{inlean}
+The files are \lean{Word} and \lean{Loop}. \lean{Word} is an inductive type: a word is empty or
+consists of a sign, a word $x$ (the first letter being $[x]$ or $[x]\inv$) and the remaining word. The
+size is \lean{Word.size}. The multisets $N$ and $P$ are \lean{Word.neg} and \lean{Word.pos}; besides
+the element they contain the position of the letter, given by the number of letters to its right.
+Equation~\eqref{eq:NP} is \lean{Word.shift\_neg\_ev}. That a negative and a positive letter cut the
+word into the pieces used in the claim is \lean{Word.mem\_neg\_pos}. The walk along the word is
+\lean{Word.shift\_ev\_of\_supply}, where $M$ is called the supply: positive letters add to it, negative
+letters consume from it. The induction step is \lean{Word.ev\_eq\_one\_of\_smaller}, and the theorem is
+\lean{FracTree.injective\_of\_bracket}.
+\end{inlean}
+
+\section{Exponentials of power series}\label{sec:ax}
+
+For $v\in X\Q[[X]]$ let $e^v\in\Q[[X]]$ be the exponential series. For a set $S$ of series let
+$\spanZ S$ be the additive group generated by $S$. This section provides one statement about such exponentials. It is
+used twice, in Sections~\ref{sec:conj16} and~\ref{sec:completion}, and it is the only place where
+transcendence enters.
+
+\begin{theorem}\label{thm:exp}
+Let $S\subset X\Q[[X]]$ be finite and $L=\spanZ S$. Suppose that every $s\in S$ is a polynomial over
+$\Q$ in $X$ and exponentials $e^v$ with $v\in L$. Then the series $e^v$, $v\in L$, are linearly
+independent over $\Q$.
+\end{theorem}
+
+\begin{proof}
+The group $L$ is finitely generated and torsion-free, so it has a $\Z$-basis $l_1,\dots,l_d$. Let
+$E_i=e^{l_i}$. For $v=\sum n_il_i$ we have $e^v=\prod E_i^{n_i}$, so the $e^v$ are distinct Laurent
+monomials in the $E_i$, and it suffices that $E_1,\dots,E_d$ are algebraically independent over
+$\Q$. The $l_i$ are linearly independent over $\Q$ and have no constant term. By a theorem of
+Ax~\cite{Ax} the field $\Q(X,l_1,\dots,l_d,E_1,\dots,E_d)$ has transcendence degree at least $d+1$.
+By assumption $l_i\in\Q(X,E_1,\dots,E_d)$. So $X,E_1,\dots,E_d$ are algebraically independent.
+
+For completeness we give Ax's argument in the case needed here. Let $K=\Q((X))$ and $\delta=d/dX$; the
+constants of $\delta$ are the rational numbers, $\delta X=1$ and $\delta E_i=E_i\,\delta l_i$. Let
+$\Der$ be the $K$-vector space of all derivations $D\colon K\to K$. For $a\in K$ let $da\colon\Der\to
+K$, $D\mapsto D(a)$. Suppose that $X,E_1,\dots,E_d$ are algebraically dependent.
+
+(1) Take a nonzero polynomial over $\Q$ of least degree that vanishes at $(X,E_1,\dots,E_d)$. One of
+its partial derivatives does not vanish there, so $dX,dE_1,\dots,dE_d$ are linearly dependent over
+$K$. Their span $V$ has dimension at most $d$, and it contains the $dl_i$, because
+$l_i\in\Q(X,E_1,\dots,E_d)$. Hence it contains
+\[
+  \omega_i:=dl_i-\frac{dE_i}{E_i}\qquad(i=1,\dots,d).
+\]
+All $\omega_i$ vanish at $\delta$, whereas $dX(\delta)=1$. So the $\omega_i$ lie in a proper subspace
+of $V$ and are linearly dependent over $K$.
+
+(2) A direct computation shows $\delta(\omega_i(D))=\omega_i(\delta D-D\delta)$ for all $D\in\Der$.
+Let $\sum c_i\omega_i=0$ be a nontrivial relation with as few nonzero $c_i$ as possible, and let one
+of the $c_i$ be $1$. Applying $\delta$ gives $\sum\delta(c_i)\,\omega_i=0$, which has fewer nonzero
+coefficients. So $\delta(c_i)=0$ for all $i$, that is, $c_i\in\Q$. After multiplication with a common
+denominator $n_i:=c_i\in\Z$.
+
+(3) Let $f=\sum n_il_i$ and $F=\prod E_i^{n_i}=e^f$. Then $\sum n_i\omega_i=0$ says $D(F)=F\,D(f)$
+for all $D\in\Der$. Since the $l_i$ are a basis, $f\ne0$. By Lemma~\ref{lem:pair} the elements $f$
+and $F$ are algebraically independent over $\Q$. So there is a derivation $D$ of $\Q(f,F)$ with
+$D(f)=1$ and $D(F)=0$, and since the characteristic is $0$ it extends to $K$. Then $0=D(F)=F\,D(f)=F$,
+a contradiction.
+\end{proof}
+
+\begin{lemma}\label{lem:pair}
+If $0\ne f\in X\Q[[X]]$, then $f$ and $F=e^f$ are algebraically independent over $\Q$.
+\end{lemma}
+
+\begin{proof}
+An element that is algebraic over $\Q$ is a constant of $\delta$, so $f$ is transcendental. Suppose
+that $\sum_{i=0}^n a_i(f)F^i=0$ with $a_i\in\Q[T]$, not all zero, and $n$ minimal. Then $n\ge1$,
+$a_n\neq0$, and $a_0\ne0$, since otherwise one could divide by $F$. Differentiating and dividing by
+$\delta f\neq0$ gives $\sum(a_i'+ia_i)(f)F^i=0$. We multiply this relation by $a_n(f)$, the original
+one by $(a_n'+na_n)(f)$, and subtract. The terms with $F^n$ cancel, so by minimality all
+coefficients vanish. For $i=0$ this means $a_na_0'-a_n'a_0=n\,a_na_0$ in $\Q[T]$. This is impossible,
+because the left side has smaller degree than $a_na_0\ne0$.
+\end{proof}
+
+\begin{inlean}
+Ax's theorem is not contained in Mathlib, so the project proves the case needed here, along the lines
+above. Lemma~\ref{lem:pair} is \lean{evalPair\_injective} in the file \lean{Exponential}. The steps (1)
+and (2) are \lean{exists\_relation\_of\_not\_algebraicIndependent}, \lean{exists\_dependence} and
+\lean{exists\_constant\_relation} in the file \lean{Ax}; the result is
+\lean{algebraicIndependent\_of\_exp}, for a general field with a derivation. The differentials $da$ are
+simply functions on the space of all derivations of $K$. That derivations extend to larger fields in
+characteristic $0$ is shown in \lean{ExtendDerivation}; there it is derived from a property of field
+extensions in Mathlib (formal smoothness) by means of the dual numbers $K[\varepsilon]$.
+Theorem~\ref{thm:exp} is \lean{linearIndependent\_expS} in the file \lean{ExpIndependence}.
+\end{inlean}
+
+\section{Fractional trees are functions}\label{sec:conj16}
+
+The proof of Theorem~\ref{A} has two steps. A fractional tree is determined by a formal power series
+(Theorem~\ref{thm:sigma}), and this power series is determined by the function that the tree
+represents, as its expansion at the point $1$ (Proposition~\ref{prop:expansion}).
+
+\subsection{The coppice \texorpdfstring{$\T$}{T}}
+In logarithmic coordinates $\hat f(y)=\ln f(e^y)$, $y>0$, the operations of $\PI$ become
+\begin{equation}\label{eq:logcoord}
+  \widehat{f\circ g}=\hat f\circ\hat g,\qquad \widehat{f\oplus g}=\hat g\cdot e^{\hat f}.
+\end{equation}
+This suggests to consider the set $\T=X+X^2\Q[[X]]$ with composition as multiplication and
+$\varphi\oplus\psi=\psi\,e^{\varphi}$. It is a left-commutative coppice, since
+$\varphi\oplus(\psi\oplus\chi)=\chi\,e^{\psi}e^{\varphi}$, and
+\begin{equation}\label{eq:bracketT}
+  [\varphi_1,\dots,\varphi_k]=X\,e^{\varphi_1+\cdots+\varphi_k}.
+\end{equation}
+Let $\sigma\colon\F\to\T$ be the canonical homomorphism.
+
+\begin{definition}
+A set $S\subset\T$ is \emph{closed} if every $s\in S$ has the form $s=Xe^v$ with $v\in\spanZ S$.
+\end{definition}
+
+\begin{lemma}\label{lem:closedT}
+For finitely many trees $t_1,\dots,t_m$ there is a finite closed set that contains
+$\sigma(t_1),\dots,\sigma(t_m)$.
+\end{lemma}
+
+\begin{proof}
+Unions of closed sets are closed, so $m=1$ suffices. We use induction on trees. The set $\{X\}$ is
+closed. For the other steps we use the following facts.
+\begin{enumerate}
+\item If $S$ is closed and $\varphi,\psi\in S$, then $S\cup\{\varphi\oplus\psi\}$ is closed: if
+$\psi=Xe^v$, then $\varphi\oplus\psi=Xe^{v+\varphi}$.
+\item If $S$ and $S'$ are closed and $\psi\in S'$, then $(S\circ\psi)\cup S'$ is closed, where
+$S\circ\psi=\{s\circ\psi:s\in S\}$: let $s=Xe^v$ with $v\in\spanZ S$ and $\psi=Xe^w$ with
+$w\in\spanZ{S'}$; then $s\circ\psi=\psi\,e^{v\circ\psi}=Xe^{w+v\circ\psi}$ and
+$v\circ\psi\in\spanZ{S\circ\psi}$.
+\item If $S$ is closed and $\varphi\in S$, then $S\circ\varphi\inv$ is closed: let $\varphi=Xe^w$.
+From $X=\varphi\circ\varphi\inv=\varphi\inv e^{w\circ\varphi\inv}$ we get
+$\varphi\inv=Xe^{-w\circ\varphi\inv}$. So $s=Xe^v$ yields
+$s\circ\varphi\inv=\varphi\inv e^{v\circ\varphi\inv}=Xe^{(v-w)\circ\varphi\inv}$.
+\end{enumerate}
+In (3) we may add $X$ to $S$ first; then $\varphi\inv=X\circ\varphi\inv$ lies in the new set.
+\end{proof}
+
+\begin{theorem}\label{thm:sigma}
+The homomorphism $\sigma\colon\F\to\T$ is injective.
+\end{theorem}
+
+\begin{proof}
+Let $S$ be a finite closed set, $s=Xe^{v_s}$ for $s\in S$. The assumption of Theorem~\ref{thm:exp}
+holds, so the $e^{v_s}$ are linearly independent over $\Q$, and hence so are the elements $s$ of $S$.
+Now let $A,B$ be finite multisets in $\sigma(\F)$ with $[A]=[B]$. By \eqref{eq:bracketT} the sums of
+the elements of $A$ and of $B$ are equal. By Lemma~\ref{lem:closedT} all these elements lie in one
+finite closed set, so $A=B$ by linear independence. Theorem~\ref{thm:criterion} finishes the proof.
+\end{proof}
+
+\subsection{Expansions at \texorpdfstring{$1$}{1}}
+For a function $G$ on $\R_{>0}$ and $\varphi=\sum a_nX^n\in\Q[[X]]$ we write $G\sim\varphi$ if
+$G(y)=\sum_{n<N}a_ny^n+O(y^N)$ for $y\to0+$ and all $N$. The series is determined by $G$. Expansions
+of sums, products and compositions are obtained by the corresponding formal operations; for
+compositions $G\circ H$ we need $H\sim\psi$ with $\psi\in X\Q[[X]]$ and $H>0$.
+
+\begin{proposition}\label{prop:expansion}
+$\widehat{\pi(t)}\sim\sigma(t)$ for every $t\in\F$.
+\end{proposition}
+
+\begin{proof}
+We use induction on trees. For $t=1$ both sides are the identity. Sums and products are covered by
+\eqref{eq:logcoord}. For inverses let $G\sim\varphi\in\T$ be an increasing bijection of $\R_{>0}$ and
+$H$ its inverse. From $G(y)=y+O(y^2)$ we get $H(y)=O(y)$. Let $p$ be the polynomial obtained by
+truncating $\varphi\inv$ at order $N$. Then $p(G(y))=y+O(y^N)$, and inserting $H(y)$ for $y$ gives
+$p(y)=H(y)+O(y^N)$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{A}]
+We know that $\pi$ is surjective. If $\pi(r)=\pi(s)$, then $\sigma(r)=\sigma(s)$ by
+Proposition~\ref{prop:expansion} and the uniqueness of expansions, so $r=s$ by
+Theorem~\ref{thm:sigma}.
+\end{proof}
+
+\begin{inlean}
+The coppice $\T$ is defined in \lean{FormalSeries}. The file \lean{ClosedSet} contains closed sets
+(\lean{TSeries.Closed}), the three steps of Lemma~\ref{lem:closedT} (\lean{Closed.insert\_add},
+\lean{Closed.mul}, \lean{Closed.inv}), the lemma itself (\lean{exists\_closed\_multiset}) and
+Theorem~\ref{thm:sigma} (\lean{FracTree.injective\_formal}).
+
+Expansions are treated in \lean{Expansion}. There $G\sim\varphi$ (\lean{HasExpansion}) means: for every
+$n$ there is a polynomial $p$ with $\varphi\equiv p\pmod{X^n}$ and $G(y)-p(y)=O(y^n)$ for $y\to0+$. This
+is the definition above without a fixed choice of $p$. Proposition~\ref{prop:expansion} is
+\lean{hasExpansion} and Theorem~\ref{A} is \lean{conjecture16}, both in \lean{MainTheorem}.
+\end{inlean}
+
+\section{The order at \texorpdfstring{$1$}{1}}\label{sec:order}
+
+A \emph{coppice order} \cite[Def.~40]{T} is a strict order $<$ such that $a<b$ implies $c\oplus
+a<c\oplus b$, $a\oplus c<b\oplus c$, $ca<cb$ and $ac<bc$. For $f,g\in\PI$ let $f<_{1}g$ if there is a
+$\delta>0$ with $f(x)<g(x)$ for all $x\in(1,1+\delta)$. This is the order $<_{1\downarrow}$ of
+\cite[Def.~44]{T}, and the following theorem is \cite[Prop.~126]{T} for the point $1$, transferred to
+$\F$ by Theorem~\ref{A}.
+
+\begin{theorem}
+The relation $<_1$ is a linear coppice order on $\PI$, and so $\F\cong\PI$ has a linear coppice order.
+\end{theorem}
+
+\begin{proof}
+All functions in $\PI$ are increasing and have values greater than $1$. This gives the compatibility
+with composition, with $c\oplus f=f^c$ and with $f\oplus c=c^f$. For the multiplication from the
+right one uses that $c(x)\to1$ for $x\to1$. For linearity let $f=\pi(r)\ne g=\pi(s)$. Then
+$\sigma(r)\neq\sigma(s)$ by Theorem~\ref{thm:sigma}. By Proposition~\ref{prop:expansion} the
+difference $\hat f(y)-\hat g(y)$ equals $ay^n+O(y^{n+1})$, where $a\ne0$ is the first coefficient of
+$\sigma(r)-\sigma(s)$ that does not vanish. So it has a constant sign for small $y>0$, and $f$ and
+$g$ are comparable.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{B}]
+It remains to consider powers. In a coppice with a linear coppice order, $a<b$ implies $a^n<b^n$ for
+$n\ge1$ by induction: $a^{n+1}=a^na<b^na<b^nb$. So $a\neq b$ implies $a^n\ne b^n$.
+\end{proof}
+
+\begin{inlean}
+The files are \lean{CoppiceOrder} and \lean{OrderAtOne}. A linear coppice order
+(\lean{IsLinearCoppiceOrder}) is a relation that is irreflexive, transitive, compatible with addition
+and multiplication on both sides, and in which any two different elements are comparable. The
+conjectures are stated as follows:
+\begin{leancode}
+def Conjecture13 : Prop := ∃ r : FracTree → FracTree → Prop, IsLinearCoppiceOrder r
+
+def Conjecture4 : Prop := ∀ n : ℕ, 1 ≤ n → Function.Injective fun x : FracTree => x ^ n
+\end{leancode}
+The order $<_1$ is \lean{LtAtOne}, and the theorem above is \lean{isLinearCoppiceOrder\_ltAtOne}. The
+results are \lean{conjecture13} and \lean{conjecture4}.
+\end{inlean}
+
+\section{A completion of \texorpdfstring{$\F$}{F}}\label{sec:completion}
+
+The completion is a coppice $\J$ of power series that contains $\F$. We show that $\F$ embeds into $\J$,
+that $\J$ is complete, and that $\F$ is dense in $\J$.
+
+\subsection{The coppice \texorpdfstring{$\J$}{J}}
+At the fixed point $1$ all functions in $\PI$ have the derivative $1$, and the size of a tree is not
+visible in the first coefficient of the series $\sigma(t)$. We therefore move the fixed point to the
+number $e$ and use the operation $f\oplus g=g^{f/e}$: if $f$ and $g$ fix $e$, so does $g^{f/e}$. In the
+coordinate $y=\ln\ln x$ the number $e$ becomes $0$, and if $\varphi$ and $\psi$ are the functions $f$
+and $g$ in this coordinate, then $f\oplus g$ becomes $\psi+e^{\varphi}-1$, because
+$\ln\ln g^{f/e}=\ln\ln g+\ln f-1$. This leads to the following definition.
+
+\begin{definition}
+For a subfield $R\subseteq\R$ let $\J(R)$ be the set of formal power series
+$\varphi=\varphi_1X+\varphi_2X^2+\cdots$ over $R$ with $\varphi_1>0$, with
+\[
+  \varphi\psi=\varphi\circ\psi,\qquad \varphi\oplus\psi=\psi+e^{\varphi}-1 .
+\]
+We write $\J=\J(\R)$ and call $\abs\varphi:=\varphi_1$ the \emph{slope} of $\varphi$.
+\end{definition}
+
+It is clear that $\J(R)$ is a left-commutative coppice; the left-commutativity follows from
+$\varphi\oplus(\psi\oplus\chi)=\chi+(e^\psi-1)+(e^\varphi-1)$. The slope is a homomorphism to $\R_+$:
+\[
+  \abs{\varphi\psi}=\abs\varphi\abs\psi,\qquad\abs{\varphi\oplus\psi}=\abs\varphi+\abs\psi .
+\]
+Let $\iota\colon\F\to\J$ be the canonical homomorphism. Its image lies in $\J(\Q)$, and
+$\abs{\iota(t)}=\abs t$ since both sides are homomorphisms of $\F$ to $\R_+$. Brackets are
+\begin{equation}\label{eq:bracketJ}
+  [\varphi_1,\dots,\varphi_k]=X+\sum_{i=1}^k\bigl(e^{\varphi_i}-1\bigr).
+\end{equation}
+
+\begin{theorem}\label{thm:iota}
+The homomorphism $\iota\colon\F\to\J$ is injective.
+\end{theorem}
+
+\begin{proof}
+The proof is parallel to that of Theorem~\ref{thm:sigma}. For $S\subset\J(\Q)$ let
+$M(S)=\spanZ{\{e^s-1:s\in S\}}$, and call $S$ closed if $s-X\in M(S)$ for all $s\in S$. The set $\{X\}$
+and unions of closed sets are closed. The three steps of Lemma~\ref{lem:closedT} remain true, because
+\begin{align*}
+  \varphi\oplus\psi-X&=(\psi-X)+(e^\varphi-1),\\
+  s\circ\psi-X&=(\psi-X)+(s-X)\circ\psi,\qquad (e^s-1)\circ\psi=e^{s\circ\psi}-1,\\
+  \varphi\inv-X&=-(\varphi-X)\circ\varphi\inv.
+\end{align*}
+So finitely many elements of $\iota(\F)$ lie in a finite closed set $S$. Its elements are polynomials
+in $X$ and the $e^s$, $s\in S$, so by Theorem~\ref{thm:exp} the exponentials $e^v$, $v\in\spanZ S$,
+are linearly independent. Let $A=\{\alpha_1,\dots,\alpha_k\}$ and $B=\{\beta_1,\dots,\beta_m\}$ be
+multisets in $S$ with $[A]=[B]$. By \eqref{eq:bracketJ}
+\[
+  \sum_{i=1}^k e^{\alpha_i}-k\,e^0=\sum_{j=1}^m e^{\beta_j}-m\,e^0 .
+\]
+The elements of $S$ are different from $0$, since they have positive slope. So every $s\in S$ has the
+same multiplicity in $A$ and in $B$. Now apply Theorem~\ref{thm:criterion}.
+\end{proof}
+
+\subsection{Topology}
+A \emph{topological coppice} \cite[Def.~41]{T} is a coppice with a topology for which $\oplus$, the
+multiplication and the inversion are continuous. In a topological group a filter or sequence is
+Cauchy for the right uniformity if $xy\inv$ is eventually close to $1$, and Cauchy for the bilateral
+uniformity if both $xy\inv$ and $x\inv y$ are. The bilateral uniformity is the relevant one, because
+every Hausdorff group has a completion with respect to it \cite[Prop.~133]{T}.
+
+We give $\J$ the topology in which $\varphi$ converges if all coefficients $\varphi_n$ converge. We
+write $(\varphi)_n$ for the coefficient of $X^n$ in $\varphi$. The following observation will be used several times.
+\begin{equation}\label{eq:lower}
+  \text{For $d\ge2$ and $\varphi\in X\R[[X]]$ the coefficient $(\varphi^d)_n$ depends only on
+  $\varphi_1,\dots,\varphi_{n-1}$.}
+\end{equation}
+
+\begin{theorem}\label{thm:topology}
+$\J$ is a connected Hausdorff topological coppice, the slope is continuous, and $\J$ is complete in
+the right uniformity and in the bilateral uniformity.
+\end{theorem}
+
+\begin{proof}
+The Hausdorff property and the continuity of the slope are clear. $\J$ is homeomorphic to the convex
+set of real sequences $(a_n)_{n\ge1}$ with $a_1>0$, so it is connected.
+
+\emph{Continuity.} We have $(\varphi\circ\psi)_n=\sum_{d\le n}\varphi_d(\psi^d)_n$, a polynomial in
+finitely many coefficients. The same holds for $\psi+e^\varphi-1$. Let $\chi=\varphi\inv$. From
+$\varphi\circ\chi=X$ we get
+\[
+  \varphi_1\chi_n=(X)_n-\sum_{d=2}^n\varphi_d(\chi^d)_n ,
+\]
+and by \eqref{eq:lower} the right side contains only $\chi_1,\dots,\chi_{n-1}$. So $\chi_n$ is a
+continuous function of $\varphi$ by induction on $n$.
+
+\emph{Completeness.} A bilateral Cauchy sequence is a right Cauchy sequence, and both uniformities
+have countable bases. So let $(\varphi^{(k)})$ be a right Cauchy sequence and
+$\theta=\theta^{(k,l)}=\varphi^{(l)}(\varphi^{(k)})\inv$. Then $\theta\to1$ for $k,l\to\infty$, that is,
+$\theta_1\to1$ and $\theta_d\to0$ for $d\ge2$. From $\varphi^{(l)}=\theta\circ\varphi^{(k)}$ we get
+\[
+  \varphi^{(l)}_n-\theta_1\varphi^{(k)}_n=\sum_{d=2}^n\theta_d\bigl((\varphi^{(k)})^d\bigr)_n .
+\]
+Suppose that the coefficients of index smaller than $n$ converge. Then the powers on the right side
+converge by \eqref{eq:lower}, and the right side tends to $0$. For a large fixed $k$ and all $l\ge k$
+this shows that the sequence $(\varphi^{(l)}_n)_l$ is bounded, and then
+\[
+  \varphi_n^{(l)}-\varphi_n^{(k)}=\bigl(\varphi_n^{(l)}-\theta_1\varphi_n^{(k)}\bigr)
+  +(\theta_1-1)\varphi_n^{(k)}\to0 .
+\]
+So $(\varphi^{(l)}_n)_l$ is a Cauchy sequence in $\R$. Therefore all coefficients converge. Finally
+$\varphi^{(l)}_1=\theta_1\varphi^{(k)}_1\ge\frac12\varphi^{(k)}_1$ for a large fixed $k$ and all
+$l\geq k$, so the limit has positive slope and lies in $\J$.
+\end{proof}
+
+\subsection{Density}
+We write $\varphi\equiv\psi\pmod{X^m}$ if $\varphi$ and $\psi$ agree in all coefficients of index
+smaller than $m$. This is compatible with composition on both sides, so
+$N_m:=\{\varphi\in\J:\varphi\equiv X\pmod{X^m}\}$ is a normal subgroup of $\J$. Let
+$\Gamma=\iota(\F)$. We need some elementary formulas, in which $m\ge2$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+\item The map $N_m\to\R$, $\varphi\mapsto\varphi_m$, is a homomorphism with kernel $N_{m+1}$.
+\item If $\varphi\equiv\psi\pmod{X^m}$, then $\psi\inv\varphi\in N_m$ and
+$(\psi\inv\varphi)_m=(\varphi_m-\psi_m)/\abs\psi$.
+\item If $\varphi\in N_m$ and $g\in\J$, then $(g\varphi g\inv)_m=\abs g^{1-m}\varphi_m$.
+\item If $m\ge3$, $f\in N_m$ and $t\in N_2$, then $ft\equiv tf\pmod{X^{m+1}}$ and
+$(ft)_{m+1}-(tf)_{m+1}=(m-2)\,t_2f_m$.
+\end{enumerate}
+For (iv) note that $f\circ t=t+f_mt^m+f_{m+1}t^{m+1}+\cdots$ has the coefficient
+$t_{m+1}+m\,t_2f_m+f_{m+1}$, and $t\circ f=f+t_2f^2+t_3f^3+\cdots$ has the coefficient
+$f_{m+1}+2\,t_2f_m+t_{m+1}$.
+
+\begin{lemma}\label{lem:contact}
+For every $m\ge2$ there is a $\gamma\in\Gamma\cap N_m$ with $\gamma_m\neq0$.
+\end{lemma}
+
+\begin{proof}
+By (ii) it is enough to find two elements of $\Gamma$ that agree up to $X^{m-1}$ and differ at $X^m$.
+From $e^\varphi-1=\varphi+\varphi^2/2+\varphi^3/6+\cdots$ one computes
+\begin{align*}
+  \iota\bigl((1\oplus1)\oplus1\bigr)&=3X+\tfrac52X^2+\cdots, &
+  \iota\bigl(1\oplus(1\oplus1)\bigr)&=3X+X^2+\cdots,
+\end{align*}
+which settles $m=2$. For $m=3$ one can take
+\begin{align*}
+  \iota\bigl(1\oplus(1\oplus(((1\oplus1)\oplus1)\oplus1))\bigr)&=6X+8X^2+\tfrac{89}6X^3+\cdots,\\
+  \iota\bigl((1\oplus1)\oplus((1\oplus(1\oplus1))\oplus1)\bigr)&=6X+8X^2+\tfrac{31}3X^3+\cdots .
+\end{align*}
+If $f\in\Gamma\cap N_m$ with $f_m\ne0$ is given for some $m\ge3$, take $t\in\Gamma\cap N_2$ with
+$t_2\ne0$. By (iv) the elements $ft$ and $tf$ agree up to $X^m$ and differ at $X^{m+1}$.
+\end{proof}
+
+\begin{theorem}\label{thm:dense}
+$\Gamma=\iota(\F)$ is dense in $\J$.
+\end{theorem}
+
+\begin{proof}
+Let $D_m$ be the closure of the subgroup $\Gamma N_m$. If $D_m=\J$ for all $m\geq2$, then $\Gamma$ is
+dense: a basic neighbourhood $U$ of $\varphi\in\J$ is given by conditions on the coefficients of
+index smaller than some $m$; it contains some $\gamma\nu$ with $\gamma\in\Gamma$, $\nu\in N_m$, and
+$\gamma\equiv\gamma\nu\pmod{X^m}$, so $\gamma\in U$.
+
+\emph{$D_2=\J$.} Every $q\in\Q_+$ is the size of a tree $t$, and $qX\equiv\iota(t)\pmod{X^2}$. So
+$qX\in\Gamma N_2$, and hence $aX\in D_2$ for all real $a>0$. Every $\varphi\in\J$ is congruent to
+$\abs\varphi X$ modulo $X^2$.
+
+\emph{$D_m=\J$ implies $D_{m+1}=\J$.} Let $B$ be the set of $b\in\R$ with $X+bX^m\in D_{m+1}$. By (i)
+and $N_{m+1}\subset D_{m+1}$ it is a subgroup of $\R$, and an element $\varphi\in N_m$ lies in
+$D_{m+1}$ if and only if $\varphi_m\in B$. Moreover $B$ is closed. By (iii) with $g=\iota(2)$, which
+has slope $2$, it is stable under multiplication by $2^{1-m}$. By Lemma~\ref{lem:contact} it is not
+$\{0\}$. So $B$ contains arbitrarily small positive numbers, and a closed subgroup of $\R$ with this
+property is $\R$. Therefore $N_m\subset D_{m+1}$ and $\J=D_m\subset D_{m+1}$.
+\end{proof}
+
+Theorems~\ref{thm:iota}, \ref{thm:topology} and~\ref{thm:dense} together prove Theorem~\ref{C}. Note
+that $a$ is the slope of $aX$, so the slope is surjective. If $\F$ carries the topology induced by
+$\iota$, it is a Hausdorff coppice, its bilateral uniformity is the one induced from $\J$, and $\J$ is
+its bilateral completion. The coppice $\J$ is not commutative: already $\F$ is not, since for
+$2=1\oplus1$ and $3=2\oplus1$ the coefficients of $X^2$ in $\iota(2\cdot3)$ and $\iota(3\cdot2)$
+are different.
+
+\begin{inlean}
+The definition of $\J(R)$ is in \lean{SlopeSeries}. The functions with fixed point $e$ are only the
+motivation; in Lean the series are defined directly. Theorem~\ref{thm:iota} is
+\lean{FracTree.toSlope\_injective} in \lean{SlopeFaithful}.
+
+The topology is in \lean{SlopeTopology}. Instead of sequences the proof of completeness uses Cauchy
+filters. The bilateral uniformity is the infimum of the right and the left uniformity
+(\lean{bilateralUniformSpace}); the results are \lean{SlopeSeries.completeSpace\_right} and
+\lean{SlopeSeries.completeSpace\_bilateral}. Connectedness, the Hausdorff property and the continuity of
+the operations are instances, which Lean finds by itself when they are needed.
+
+In \lean{SlopeDense} the group $N_m$ is \lean{jetKer m}, $D_m$ is \lean{jetClosure m}, and $B$ is
+\lean{coeffGroup j} with $m=j+2$. Lemma~\ref{lem:contact} is \lean{exists\_contact}, formula (iv) is
+\lean{coeff\_mul\_comm\_sub}, and Theorem~\ref{thm:dense} is \lean{FracTree.denseRange\_toSlope}.
+Theorem~\ref{C} is \lean{exists\_bilateral\_completion} in \lean{Completion}. It says that there are a
+topology on $\F$ and a coppice with all the properties mentioned.
+\end{inlean}
+
+\section{Real powers and the third operation}\label{sec:third}
+
+\begin{definition}[{\cite[Def.~45]{T}}]\label{def:nops}
+Let $2\le n\le\infty$. An \emph{$n$-operations coppice} on a coppice $H$ consists of subsets
+$H=H_1=H_2\supseteq H_3\supseteq H_4\supseteq\cdots$ and operations $\up{i}\colon H\times H_i\to H_i$
+for finite $i\le n$ such that $a\up1x=a\oplus x$, $a\up2x=ax$ and
+\begin{enumerate}
+\item $H_i\neq\{1\}$ (and $H_i\ne\emptyset$) for $i\ge3$;
+\item $(a\oplus b)\up{i}x=(a\up{i}x)\up{i-1}(b\up{i}x)$ for $i\ge2$, $a,b\in H$, $x\in H_i$;
+\item $1\up{i}x=x$ and $(ab)\up{i}x=a\up{i}(b\up{i}x)$ for $i\ge3$, $a,b\in H$, $x\in H_i$.
+\end{enumerate}
+If $H$ carries a topology, the $n$-operations coppice is \emph{topological} if the inversion and all
+operations $\up{i}$ are continuous.
+\end{definition}
+
+For $i=3$ the second condition reads $(a\oplus b)\up3x=(a\up3x)(b\up3x)$, so $a\up3x$ should be thought
+of as $x^a$. On $\J$ we always use the topology of Section~\ref{sec:completion}.
+
+\begin{theorem}\label{thm:powers}
+There is a continuous map $\J\times\R\to\J$, $(x,t)\mapsto x^t$, with
+\[
+  x^1=x,\qquad x^{s+t}=x^sx^t,\qquad x^{st}=(x^s)^t,\qquad\abs{x^t}=\abs x^t .
+\]
+It extends the powers with exponents in $\N$, and $(aX)^t=a^tX$ for $a>0$.
+\end{theorem}
+
+\begin{proof}
+For $v=v_1X+v_2X^2+\cdots\in X\R[[X]]$ consider the differential equation
+\[
+  \partial_ty_t=v\circ y_t,\qquad y_0=X,
+\]
+for the coefficients of $y_t\in X\R[[X]]$. By \eqref{eq:lower} it is triangular:
+\[
+  \partial_t(y_t)_n=v_1(y_t)_n+R_n(t),\qquad R_n(t)=\sum_{d=2}^nv_d\,(y_t^d)_n ,
+\]
+where $R_n$ depends only on $(y_t)_1,\dots,(y_t)_{n-1}$. So there is exactly one solution, namely
+\[
+  (y_t)_n=e^{v_1t}\Bigl((X)_n+\int_0^te^{-v_1\tau}R_n(\tau)\,d\tau\Bigr).
+\]
+It has the slope $e^{v_1t}>0$, and by induction on $n$ its coefficients are continuous in $(v,t)$. We
+write $y_t=\Phi(v,t)\in\J$. As functions of $s$, both $\Phi(v,s+t)$ and $\Phi(v,s)\circ\Phi(v,t)$ solve
+the differential equation with the initial value $\Phi(v,t)$, so they are equal by the same uniqueness
+argument. In the same way $\Phi(rv,t)=\Phi(v,rt)$ for $r\in\R$.
+
+We claim that $v\mapsto\Phi(v,1)$ is a homeomorphism $X\R[[X]]\to\J$. Indeed $\Phi(v,1)_1=e^{v_1}$. For
+$n\ge2$ the summand $d=n$ of $R_n$ is $v_n(y_t)_1^n=v_ne^{nv_1t}$, and all other terms depend only on
+$v_1,\dots,v_{n-1}$. So
+\[
+  \Phi(v,1)_n=\kappa_n(v_1)\,v_n+G_n(v_1,\dots,v_{n-1}),\qquad
+  \kappa_n(\ell)=e^\ell\int_0^1e^{(n-1)\ell\tau}\,d\tau>0
+\]
+with continuous functions $G_n$ and $\kappa_n$. Therefore the $v_n$ can be computed one after the
+other from the coefficients of $\Phi(v,1)$, and they depend continuously on them.
+
+Let $\log\colon\J\to X\R[[X]]$ be the inverse map and $x^t:=\Phi(\log x,t)=\Phi(t\log x,1)$. This is
+continuous, $x^1=x$ and $x^{s+t}=x^sx^t$. From $\log(x^s)=s\log x$ we get
+$(x^s)^t=\Phi(s\log x,t)=x^{st}$. The remaining statements are clear; for $x=aX$ the solution is
+$y_t=e^{t\ln a}X$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{D}]
+Let $H_3=\J$ and $a\up3x=x^{\abs a}$. Since the slope is a homomorphism,
+\[
+  (a\oplus b)\up3x=x^{\abs a+\abs b}=x^{\abs a}x^{\abs b},\qquad
+  (ab)\up3x=x^{\abs a\abs b}=(x^{\abs b})^{\abs a}=a\up3(b\up3x),
+\]
+and $1\up3x=x$. The operation is continuous by Theorems~\ref{thm:topology} and~\ref{thm:powers}.
+
+Now let any topological $n$-operations coppice on $\J$ with $n\ge3$ be given. We first show
+$a\up3x=x^{\abs a}$ for $a\in\iota(\F)$ and $x\in H_3$ by induction on trees; here only the algebraic
+conditions are used. The cases $1$, $a\oplus b$ and $ab$ are the formulas above, together with
+$b\up3x\in H_3$. For $a\inv$ let $y=a\inv\up3x\in H_3$. Then $x=a\up3y=y^{\abs a}$ and so
+$y=x^{1/\abs a}$. For fixed $x$ both sides of $a\up3x=x^{\abs a}$ are continuous in $a$, and
+$\iota(\F)$ is dense in $\J$. So the equation holds for all $a\in\J$.
+\end{proof}
+
+\begin{inlean}
+The file \lean{RealPower} contains Theorem~\ref{thm:powers}. The solution $\Phi(v,t)$ is \lean{flow v t};
+its coefficients are defined by recursion with the integral formula above, and only afterwards it is
+shown that they solve the differential equation (\lean{isSolution\_flow}). The logarithm is
+\lean{logField}, and $\kappa_n$ is \lean{factor n}. The properties of the powers are
+\lean{SlopeSeries.rpow\_one}, \lean{rpow\_add}, \lean{rpow\_mul}, \lean{coeff\_one\_rpow} (the slope of a
+power), \lean{rpow\_natCast}, \lean{rpow\_linear} and \lean{continuous\_rpow}.
+
+Definition~\ref{def:nops} is the structure \lean{OperationsCoppice n H} in \lean{ThirdOperation}. It
+consists of the subsets \lean{sort i} and the operations \lean{op i}. The operations are defined on the
+whole of $H$, but conditions are required only for elements of \lean{sort i}, for example
+\begin{leancode}
+  nontrivial : ∀ i : ℕ, 3 ≤ i → i ≤ n → ∃ x ∈ sort i, x ≠ 1
+  distrib : ∀ i : ℕ, 2 ≤ i → i ≤ n → ∀ a b, ∀ x ∈ sort i,
+    op i (a + b) x = op (i - 1) (op i a x) (op i b x)
+\end{leancode}
+Theorem~\ref{D} is \lean{exists\_third\_operation}, and for all $n\ge3$ the uniqueness is
+\lean{SlopeSeries.op\_three\_eq}. That on $\F$ no topology is needed is
+\lean{SlopeSeries.op\_three\_toSlope}.
+\end{inlean}
+
+\section{Higher operations}\label{sec:higher}
+
+The idea of this section is as follows. By continuity, trees of equal size must change the slope of an
+element $x\in H_4$ in the same way (once one knows that these slopes are at least $1$). But the trees $1\oplus(1\oplus1)$ and $(1\oplus1)\oplus1$ of size $3$
+do this only if the slope of $x$ is $1$ or $2$, and $2$ can be excluded because it would lead to an
+element of slope $4$. So all slopes in $H_4$ are $1$, and then the operation is trivial.
+
+\begin{theorem}\label{thm:trivial}
+Let a topological $n$-operations coppice on $\J$ with $n\geq4$ be given. Then $a\up{i}x=x$ for all
+finite $i$ with $4\le i\le n$, all $a\in\J$ and all $x\in H_i$. Moreover $\abs x=1$ for all $x\in H_4$.
+\end{theorem}
+
+\begin{proof}
+By Theorem~\ref{D} the third operation is $a\up3x=x^{\abs a}$. For $x\in H_4$ this gives
+\begin{equation}\label{eq:fourth}
+  (a\oplus b)\up4x=(b\up4x)^{\abs{a\up4x}},\qquad
+  \abs{(a\oplus b)\up4x}=\abs{b\up4x}^{\abs{a\up4x}} .
+\end{equation}
+
+\emph{Step 1: $\abs x\ge1$ for all $x\in H_4$.} Suppose $w_0:=\abs x<1$. Let $x_0=x$,
+$x_{k+1}=2\inv\up4x_k\in H_4$ and $w_k=\abs{x_k}>0$. Since $2\up4x_{k+1}=x_k$, equation
+\eqref{eq:fourth} gives $w_{k+1}^{w_{k+1}}=w_k$. If $w_k<1$, then $w_{k+1}<1$, because $w\ge1$ implies
+$w^w\ge1$; and $w<w^w$ for $0<w<1$, so $w_{k+1}<w_k$. The decreasing sequence $(w_k)$ has a limit
+$L\in[0,1)$. By continuity of $w\mapsto w^w$ on $[0,\infty)$, with the value $1$ at $0$, we get
+$L^L=L$. This excludes $L=0$, and for $0<L<1$ it is false as well. This is a contradiction.
+
+\emph{Step 2: $\abs{a\up4x}$ depends only on $\abs a$.} Let $x\in H_4$ and $h(a)=\abs{a\up4x}$. By
+Step~1 we have $h(a)\ge1$ for all $a\in\J$. Let $a,q\in\J$ and let $a+q$ be the sum of power series.
+With $\varepsilon=e^X-1\in\J$ we have $a+q=(\varepsilon\inv q)\oplus a$, because $e^{\varepsilon\inv
+q}-1=\varepsilon\circ\varepsilon\inv\circ q=q$. So
+$h(a+q)=h(a)^{h(\varepsilon\inv q)}\ge h(a)$: adding a series of positive slope does not decrease $h$.
+Now let $a,a'\in\J$ with $\abs a=\abs{a'}$. For $\eta>0$ the series $q=a'-a+\eta X$ has the slope
+$\eta>0$, so $h(a)\le h(a+q)=h(a'+\eta X)$. For $\eta\to0$ we get $h(a)\le h(a')$ by continuity, and
+$h(a')\le h(a)$ by symmetry.
+
+\emph{Step 3: $\abs x=1$ for all $x\in H_4$.} The elements $1\oplus(1\oplus1)$ and
+$(1\oplus1)\oplus1$ both have the slope $3$. With $u=\abs x$ we get from Step~2 and \eqref{eq:fourth}
+\[
+  (u^u)^{u}=u^{(u^u)} .
+\]
+If $u>1$, this means $u^2=u^u$ and so $u=2$. Hence $2$ is the only possible slope greater than $1$ in
+$H_4$. But if $\abs x=2$, then $2\up4x\in H_4$ has the slope $2^2=4$, a contradiction. So $u=1$ by
+Step~1.
+
+\emph{Step 4: triviality.} By Step~3 equation \eqref{eq:fourth} becomes $(a\oplus b)\up4x=b\up4x$.
+Induction on trees shows $a\up4x=x$ for all $a\in\iota(\F)$ and $x\in H_4$: this is inherited by sums
+by the last equation, by products and inverses because $\J$ acts as a group. By density and
+continuity it holds for all $a\in\J$. Now suppose that $\up{i}$ is trivial for some $i\ge4$. For
+$x\in H_{i+1}$ we get $(a\oplus b)\up{i+1}x=(a\up{i+1}x)\up{i}(b\up{i+1}x)=b\up{i+1}x$, and
+$\up{i+1}$ is trivial by the same argument.
+\end{proof}
+
+\begin{proposition}\label{prop:degenerate}
+Let $H_1=H_2=H_3=\J$, $a\up3x=x^{\abs a}$, and for $i\ge4$ let $H_i=\{x\in\J:\abs x=1\}$ and
+$a\up{i}x=x$. This is a topological $\infty$-operations coppice on $\J$.
+\end{proposition}
+
+\begin{proof}
+We have $X+X^2\in H_i$, so $H_i\ne\{1\}$. Otherwise only condition~(2) for $i\ge4$ needs a proof. For
+$i=4$ and $\abs x=1$ it says $x=x\up3x=x^{\abs x}=x$,
+and for $i\ge5$ it says $x=x\up{i-1}x=x$.
+\end{proof}
+
+Theorem~\ref{thm:trivial} and Proposition~\ref{prop:degenerate} prove Theorem~\ref{E}.
+
+\begin{inlean}
+The file is \lean{HigherOperations}; the names are in the namespace \lean{SlopeSeries}. The slope of $x$
+as a real number is \lean{sl x}. Step~1 is \lean{one\_le\_sl}, Step~2 is \lean{sl\_mono\_ser} (adding a
+series of positive slope) and \lean{sl\_mono}, Step~3 is \lean{sl\_eq\_one}, and Step~4 is
+\lean{trivial\_of\_sum} and \lean{op\_trivial}. The two results are
+\lean{higher\_operations\_trivial} and \lean{exists\_topological\_hypercoppice}; the example of
+Proposition~\ref{prop:degenerate} is \lean{SlopeSeries.degenerate}.
+\end{inlean}
+
+\begin{remark}
+Condition~(1) of Definition~\ref{def:nops} is meant ``to exclude trivial higher operations''
+\cite[p.~67]{T}, but it does not exclude a trivial action on a nontrivial set. If one requires in
+addition that $\J$ does not act trivially on $H_i$, then by Theorem~\ref{thm:trivial} there is no
+topological $n$-operations coppice on $\J$ for $n\ge4$. The obstruction is topological. The rule \eqref{eq:fourth} for the slopes alone can be satisfied:
+$\F\cong\PI$ acts on $\R_{>1}$ by $(a\oplus b)(u)=b(u)^{a(u)}$. But by Step~2 of the proof, continuity
+with respect to the topology of $\J$ forces $\abs{a\up4x}$ to depend only on $\abs a$, whereas the two
+trees $1\oplus(1\oplus1)$ and $(1\oplus1)\oplus1$ of size $3$ act by the different functions $u^{u^2}$
+and $u^{u^u}$.
+\end{remark}
+
+\section{Open questions}\label{sec:questions}
+
+\begin{enumerate}
+\item \emph{Other topologies.} Is there a topology on $\F$ whose completion admits a nontrivial
+continuous fourth operation? This is Conjecture~21 of \cite{T} in the intended sense. The proof of
+Theorem~\ref{thm:trivial} uses that $\J$ contains the sums $a+q$, that is, that trees of equal size
+are connected by limits, and that the slope is continuous. A suitable topology has to avoid this.
+
+\item \emph{General completions.} Conjecture~18 of \cite{T} says that every Hausdorff coppice has a
+bilateral completion. We have only treated one example.
+
+\item \emph{Existence of nontrivial higher operations.} Conjectures~19 and~20 of \cite{T} ask for
+higher operations coppices without a topology in which $H_i=H_4$ for all $i\ge5$; in
+Conjecture~20 the initial coppice and $\F$ should be embeddable. Taken literally, Conjecture~19 and
+the part of Conjecture~20 that concerns $\F$ already follow from Theorem~\ref{C} and
+Proposition~\ref{prop:degenerate}. As above, this is only the degenerate solution, and one should add
+a condition that excludes trivial actions.
+
+\item \emph{Behaviour at infinity.} Conjecture~15 of \cite{T} says that $\PI$ is linearly ordered by
+the values of the functions for $x\to\infty$, and Conjecture~17 says that every function in $\PI$
+other than $\id$ has only finitely many fixed points (the exception is implicit in the thesis, compare
+Conjecture~3 there). We expect both to follow from Wilkie's theorem \cite{W} that the real exponential field
+is o-minimal: every $f\in\PI$ is definable in it and, by induction, real analytic with $f'>0$. So for
+$f,g\in\PI$ the set $\{x>1:f(x)<g(x)\}$ is a finite union of points and intervals, and the same
+holds for $\{x>1:f(x)=g(x)\}$. If the latter set is infinite, it contains an interval, and $f=g$ by
+analyticity. This is a sketch; it is \emph{not} formalised.
+\end{enumerate}
+
+\clearpage
+\section{Index of the formal statements}\label{sec:lean}
+
+Table~\ref{tab:lean} lists the formal counterparts of the main statements and the files in which they
+are found.
+
+\begin{table}[H]
+\centering
+\caption{Formal counterparts of the main statements.}\label{tab:lean}
+\medskip
+\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Statement & Lean name & File \\
+\midrule
+Theorem~\ref{thm:criterion} & \lean{FracTree.injective\_of\_bracket} & \lean{Loop} \\
+Theorem~\ref{thm:exp} & \lean{linearIndependent\_expS}, \lean{algebraicIndependent\_of\_exp}
+  & \lean{ExpIndependence}, \lean{Ax} \\
+Theorem~\ref{thm:sigma} & \lean{FracTree.injective\_formal} & \lean{ClosedSet} \\
+Proposition~\ref{prop:expansion} & \lean{hasExpansion} & \lean{MainTheorem} \\
+Theorem~\ref{A} & \lean{conjecture16} & \lean{MainTheorem} \\
+Theorem~\ref{B} & \lean{conjecture13}, \lean{conjecture4} & \lean{OrderAtOne} \\
+Theorem~\ref{thm:iota} & \lean{FracTree.toSlope\_injective} & \lean{SlopeFaithful} \\
+Theorem~\ref{thm:topology} & instances, \lean{SlopeSeries.completeSpace\_right},
+  \lean{SlopeSeries.completeSpace\_bilateral} & \lean{SlopeTopology} \\
+Theorem~\ref{thm:dense} & \lean{FracTree.denseRange\_toSlope} & \lean{SlopeDense} \\
+Theorem~\ref{C} & \lean{exists\_bilateral\_completion} & \lean{Completion} \\
+Theorem~\ref{thm:powers} & \lean{SlopeSeries.rpow\_add}, \lean{rpow\_mul}, \lean{rpow\_one},
+  \lean{continuous\_rpow}, \lean{rpow\_linear} & \lean{RealPower} \\
+Theorem~\ref{D} & \lean{exists\_third\_operation}, \lean{SlopeSeries.op\_three\_eq}
+  & \lean{ThirdOperation} \\
+Theorems~\ref{E}, \ref{thm:trivial} & \lean{higher\_operations\_trivial}, \lean{SlopeSeries.sl\_eq\_one}
+  & \lean{HigherOperations} \\
+Proposition~\ref{prop:degenerate} & \lean{exists\_topological\_hypercoppice}
+  & \lean{HigherOperations} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{thebibliography}{9}\small
+
+\bibitem{Ax} J.~Ax, \emph{On Schanuel's conjectures}, Ann. of Math. (2) \textbf{93} (1971), 252--268.
+
+\bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the
+9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020,
+367--381.
+
+\bibitem{Lean4} L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language},
+in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021,
+625--635.
+
+\bibitem{T} H.~Trappmann, \emph{Arborescent Numbers: Higher Arithmetic Operations and Division Trees},
+Dissertation, Universit\"at Potsdam, 2007, urn:nbn:de:kobv:517-opus-15247.
+
+\bibitem{W} A.~J.~Wilkie, \emph{Model completeness results for expansions of the ordered field of real
+numbers by restricted Pfaffian functions and the exponential function}, J. Amer. Math. Soc.
+\textbf{9} (1996), 1051--1094.
+
+\end{thebibliography}
+
+\end{document}
