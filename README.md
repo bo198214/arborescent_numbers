@@ -12,7 +12,8 @@ The repository contains proofs of three conjectures of the thesis:
 - **Conjecture 4**: the function `x ↦ xⁿ` on `F` is injective for each `n ≥ 1`.
 
 It also contains a **topological completion of `F`**, the analogue of the step from `ℚ₊` to `ℝ₊` that
-Section 8 of the thesis asks for.
+Section 8 of the thesis asks for. On this completion there is exactly one continuous **third operation**
+(Definition 45), the real power `a ↑ x = x ^ |a|`.
 
 ## Main results
 
@@ -21,6 +22,8 @@ theorem Arborescent.conjecture16 : Conjecture16   -- Nonempty (FracTree ≃ᶜ P
 theorem Arborescent.conjecture13 : Conjecture13   -- ∃ r, IsLinearCoppiceOrder r
 theorem Arborescent.conjecture4  : Conjecture4    -- ∀ n ≥ 1, x ↦ xⁿ is injective on FracTree
 theorem Arborescent.exists_bilateral_completion   -- F is dense in a complete connected coppice
+theorem Arborescent.exists_third_operation        -- the third operation on it is x ^ |a|
+theorem Arborescent.higher_operations_trivial     -- from the fourth on, all are trivial
 ```
 
 The proofs have no `sorry` and use only the standard axioms of Lean (`propext`, `Classical.choice`,
@@ -67,8 +70,32 @@ coefficient. With the topology of convergence of all coefficients:
   which provide elements of `F` with every order of contact with `1`.
 - The size `|x| : F → ℚ₊` extends to the slope `a`, a continuous homomorphism onto `ℝ₊`.
 
-This is the completion for one particular topology on `F`. Whether it can be heightened to a higher
-operations coppice (Conjecture 21) is not treated.
+This is the completion for one particular topology on `F`.
+
+### The third operation
+
+An `n`-operations coppice (Def. 45) has further operations with
+`(a ⊕ b) ↑ᵢ x = (a ↑ᵢ x) ↑ᵢ₋₁ (b ↑ᵢ x)`, through which the coppice acts as a group.
+
+- Every `x` in `SlopeSeries ℝ` has real powers `x ^ t`, continuous in `x` and `t`. They are the flow
+  of a formal vector field, the logarithm of `x`.
+- `a ↑₃ x = x ^ |a|` makes `SlopeSeries ℝ` a topological 3-operations coppice with `H₃ = H`.
+- There is no other continuous third operation. On `F` the axioms force `a ↑₃ x = x ^ |a|`, and `F`
+  is dense.
+
+### Higher operations
+
+Conjecture 21 asks for a completion of `F` that can be heightened to a topological higher operations
+coppice. For this completion the answer is:
+
+- Every continuous operation from the fourth on is trivial, `a ↑ᵢ x = x`. By continuity the size
+  `|a ↑₄ x|` depends only on `|a|`; but `1 ⊕ (1 ⊕ 1)` and `(1 ⊕ 1) ⊕ 1` have the same size and give
+  `u ^ (u ^ 2)` and `u ^ (u ^ u)` for `u = |x|`. So `u` is `1` or `2`, and `2` is impossible because
+  `(1 ⊕ 1) ↑₄ x` would have size `4`.
+- Trivial operations on `Hᵢ = {x : |x| = 1}` satisfy all conditions of Def. 45, which only excludes
+  `Hᵢ = {1}`. So the conjecture is true if taken literally, but only in this degenerate way.
+
+Whether another topology on `F` allows nontrivial higher operations is open.
 
 ## Files
 
@@ -87,6 +114,9 @@ operations coppice (Conjecture 21) is not treated.
 | `SlopeSeries.lean`, `SlopeFaithful.lean` | | the coppice `SlopeSeries`, the embedding of `F` |
 | `SlopeTopology.lean` | Def. 41, Section 8 | topological coppices, continuity, connectedness, completeness |
 | `SlopeDense.lean`, `Completion.lean` | Section 8 | density of `F`, `exists_bilateral_completion` |
+| `RealPower.lean` | | real powers of slope series |
+| `ThirdOperation.lean` | Def. 45 | `n`-operations coppices, `exists_third_operation` |
+| `HigherOperations.lean` | Conj. 21 | `higher_operations_trivial`, `exists_topological_hypercoppice` |
 
 Notation: the thesis' `x ⊕ y` is `x + y` and `x∼` is `x⁻¹`. In `P°_I`, `(f + g)(x) = g(x) ^ f(x)` and
 `f * g` is the composition `f ∘ g`.

@@ -21,3 +21,6 @@ public import ArborescentNumbers.SlopeFaithful
 public import ArborescentNumbers.SlopeTopology
 public import ArborescentNumbers.SlopeDense
 public import ArborescentNumbers.Completion
+public import ArborescentNumbers.RealPower
+public import ArborescentNumbers.ThirdOperation
+public import ArborescentNumbers.HigherOperations
