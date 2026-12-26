@@ -31,6 +31,7 @@
 \newunicodechar{≠}{\ensuremath{\ne}}
 \newunicodechar{∧}{\ensuremath{\wedge}}
 \newunicodechar{ι}{\ensuremath{\iota}}
+\newunicodechar{κ}{\ensuremath{\kappa}}
 \DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\footnotesize,xleftmargin=1em}
 \newenvironment{inlean}{\begin{leftbar}\small\noindent\textbf{In Lean.}\ }{\end{leftbar}}
 
@@ -55,6 +56,8 @@
 \newcommand{\T}{\mathcal{T}}
 \newcommand{\BB}{\mathcal{B}}
 \newcommand{\CC}{\mathcal{C}}
+\newcommand{\EE}{\mathcal{E}}
+\newcommand{\U}{\mathbb{U}^{\circ}}
 \newcommand{\inv}{^{\sim}}
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\abs}[1]{\lvert #1\rvert}
@@ -168,6 +171,35 @@ $i\ge4$ already $\F$ acts nontrivially on $H_i$.
 In particular this proves Conjecture~19 of \cite{T}, which asks for a higher operations coppice with
 $H_i=H_4$ for all $i\ge5$, and the part of Conjecture~20 that concerns $\F$.
 
+The last two theorems are about fixed points and about the behaviour of the functions for large $x$. For
+an interval $I$ and a set $A$ of operations on $I$ let $\U(I,A)$ be the smallest set of functions $I\to I$
+that contains the identity and is closed under the operations in $A$, composition and inversion
+\cite[Def.~21]{T}. So $\PI=\U(\R_{>1},\{y^x\})$.
+
+\begin{maintheorem}[Conjectures 3, 15 and 17 of \cite{T}]\label{G}
+Two different functions in $\U(\R_{>1},\{xy,x^y\})$ agree at only finitely many points. Consequently:
+\begin{enumerate}
+\item Every function in $\U(\R_{>1},\{xy,x^y\})$ other than $\id$, and so every function in $\PI$ other
+than $\id$, has only finitely many fixed points.
+\item For $f,g\in\PI$ let $f<_\infty g$ if $f(x)<g(x)$ for all sufficiently large $x$. This is a linear
+order on $\PI$, and it is compatible with $\oplus$ and with the multiplication on both sides.
+\end{enumerate}
+\end{maintheorem}
+
+\begin{maintheorem}[on Conjecture 2 of \cite{T}]\label{H}
+\begin{enumerate}
+\item Two different functions in $\U(\R_+,\{x+y,xy\})$ agree at only finitely many points. So every
+function other than $\id$ has only finitely many fixed points.
+\item There is a function $f\in\U(\R_+,\{x+y,xy\})$ such that every integer polynomial $P$ with
+$P(x,f(x))=0$ for all $x>0$ vanishes also on the graph of another function in $\U(\R_+,\{x+y,xy\})$.
+\end{enumerate}
+\end{maintheorem}
+
+Conjecture~2 of \cite{T} says that every $f\in\U(\R_+,\{x+y,xy\})$ is the only function in this set whose
+graph is contained in the zero set of a suitable integer polynomial, and that in particular $f\ne\id$ has
+only finitely many fixed points. By Theorem~\ref{H} the first assertion is false and the second one is
+true.
+
 \subsection{How the proofs work}
 The main tool for Theorems~\ref{A} and~\ref{C} is a criterion (Theorem~\ref{thm:criterion}): a
 homomorphism from $\F$ to a left-commutative coppice is injective as soon as each element
@@ -179,6 +211,12 @@ coefficients. For Theorem~\ref{F} the trees are considered as functions, and the
 trees whose functions tend to a given power $u^s$ while their sizes tend to $1$
 (Theorem~\ref{thm:limits}).
 
+Theorem~\ref{G} and the first part of Theorem~\ref{H} follow from a theorem of Khovanskii \cite{K}: a
+system of $n$ equations in $n$ unknowns $x_i$ between polynomials in the $x_i$ and $e^{x_i}$ has only
+finitely many nondegenerate real solutions, and their number has a bound that does not depend on the
+coefficients (Theorem~\ref{thm:khovanskii}). We did not find a formal proof of this theorem, so it is
+proved here as well.
+
 \subsection{What Lean checks, and what remains to be checked}
 Lean~\cite{Lean4} guarantees that each theorem follows from the definitions. The project is based on
 the library Mathlib~\cite{mathlib}, contains no unproved assumptions (\lean{sorry}), and uses only the
@@ -188,7 +226,7 @@ in Section~\ref{sec:questions} are not.
 
 What Lean cannot know is whether the definitions express what is meant. This remains to be checked by
 the reader, and it needs only a few definitions. The most important ones are shown in the boxes of
-Sections~\ref{sec:coppices}, \ref{sec:order} and~\ref{sec:third}.
+Sections~\ref{sec:coppices}, \ref{sec:order}, \ref{sec:third} and~\ref{sec:infinity}.
 
 After installing Lean the proofs can be checked with
 \begin{leancode}
@@ -1137,6 +1175,241 @@ Theorem~\ref{F} is \lean{exists\_nontrivial\_hypercoppice}. Its last lines are
 where \lean{ι} is the embedding of $\F$.
 \end{inlean}
 
+\section{Fixed points and the order at infinity}\label{sec:infinity}
+
+In this section we prove Theorems~\ref{G} and~\ref{H}. The idea is to describe each function by a system
+of equations and to use that such systems have only finitely many solutions.
+
+\subsection{Khovanskii's theorem}
+Let $F=(F_1,\dots,F_n)\colon\R^n\to\R^n$ be differentiable. A zero $z$ of $F$ is \emph{nondegenerate} if
+the derivative $dF(z)$ is invertible. An \emph{exponential polynomial} is a polynomial in
+$x_1,\dots,x_n,e^{x_1},\dots,e^{x_n}$. We allow that its coefficients are functions of a parameter $c$ from
+an arbitrary set.
+
+\begin{theorem}[Khovanskii]\label{thm:khovanskii}
+Let $F_1(x,c),\dots,F_n(x,c)$ be exponential polynomials in $n$ variables with parameter $c$. There is a
+number $N$ such that for every $c$ the system $F_1(x,c)=\dots=F_n(x,c)=0$ has at most $N$ nondegenerate
+solutions $x\in\R^n$.
+\end{theorem}
+
+The proof is by induction on the number of exponentials that occur, for all $n$ at the same time. Without
+exponentials it is a weak form of B\'ezout's theorem.
+
+\begin{lemma}\label{lem:polynomial}
+Let $F_1,\dots,F_n$ be real polynomials in $n$ variables of degree at most $d$ in each variable. Then $F$
+has at most $(1+nd)^n$ nondegenerate zeros.
+\end{lemma}
+
+\begin{proof}
+Let $D=(1+nd)^n$, let $Z$ be a finite set of nondegenerate zeros, and let $U$ be a linear form that has
+different values at the points of $Z$. The $(D+1)^{n+1}$ polynomials
+$U^kF_1^{\alpha_1}\cdots F_n^{\alpha_n}$ with $0\le k,\alpha_i\le D$ have degree at most $D(1+nd)$ in each
+variable. The space of polynomials with this property has a dimension of at most
+\[
+  \bigl((D+1)(1+nd)\bigr)^n=(D+1)^nD<(D+1)^{n+1} .
+\]
+So there is a nontrivial relation $\sum_{k,\alpha}a_{k\alpha}U^kF^\alpha=0$. Let $s$ be the smallest value
+of $\abs\alpha=\alpha_1+\dots+\alpha_n$ for which some $a_{k\alpha}\ne0$. Let $z\in Z$ and $v\in\R^n$. Since
+$F$ is invertible near $z$, there are points $x_\tau\to z$ for $\tau\to0$ with $F(x_\tau)=\tau v$. We insert
+them into the relation, divide by $\tau^s$ and let $\tau\to0$. This gives
+\[
+  \sum_{\abs\alpha=s}p_\alpha(U(z))\,v^\alpha=0,\qquad p_\alpha(T)=\sum_ka_{k\alpha}T^k .
+\]
+It holds for all $v$, so $p_\alpha(U(z))=0$ for all $\alpha$ with $\abs\alpha=s$ and all $z\in Z$. One of
+the polynomials $p_\alpha$ is not $0$, and it has at most $D$ zeros. So $Z$ has at most $D$ elements.
+\end{proof}
+
+The second tool replaces Rolle's theorem, by which one bounds the number of zeros of a function by means
+of its derivative.
+
+\begin{lemma}\label{lem:hit}
+Let $\xi$ be a $C^1$ vector field on $\R^k$, and let $G$ be a differentiable function with $dG(\xi)=wh$,
+where $w>0$ and $h$ are continuous. Let $\varepsilon>0$, and let $\varrho$ be a continuous function for
+which $\{\varrho\le R\}$ is compact. Follow the orbit of $\xi$ from a point $p$ with $G(p)=0$,
+$h(p)>\varepsilon$ and $\varrho(p)<R$ up to the first point $Q(p)$ at which $h=\varepsilon$ or $\varrho=R$.
+Such a point exists, and $Q(p)\ne Q(p')$ for $p\ne p'$.
+\end{lemma}
+
+\begin{proof}
+On the compact set $\{h\ge\varepsilon,\varrho\le R\}$ the function $G$ is bounded, and its derivative along
+the orbit is at least $\varepsilon\min w>0$. So the orbit leaves the set $\{h>\varepsilon,\varrho<R\}$ after
+a finite time. If $Q(p)=Q(p')$, then $p$ and $p'$ are on the same orbit, say $p'$ between $p$ and $Q(p)$.
+There $G$ is strictly increasing, and $G(p)=0=G(p')$. So $p=p'$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:khovanskii}]
+Suppose that $e^{x_m}$ occurs. Replace it by a new variable $t$, and let $\tilde F(x,t)$ be the result; it
+does not contain $e^{x_m}$. The parameter $c$ is fixed for the moment and not written. The zeros $z$ of $F$
+correspond to the points $p_z=(z,e^{z_m})$ on the curve $\tilde F=0$ at which
+\[
+  G(x,t)=t\,e^{-x_m}-1
+\]
+vanishes. Let $M(x,t)$ be the matrix with the rows $d\tilde F_1,\dots,d\tilde F_n$ and $dt-t\,dx_m$, let
+$h=\det M$, and let $\xi$ be the last column of the adjugate of $M$. Then
+\[
+  d\tilde F_i(\xi)=0,\qquad dG(\xi)=e^{-x_m}(dt-t\,dx_m)(\xi)=e^{-x_m}h .
+\]
+So $\tilde F$ is constant on the orbits of $\xi$. The functions $h$ and $\xi$ do not contain $e^{x_m}$.
+Moreover $h(p_z)\ne0$ if $z$ is nondegenerate: a vector in the kernel of $M(p_z)$ is tangent to the graph
+of $t=e^{x_m}$, so its first $n$ components are in the kernel of $dF(z)$.
+
+Now let $Z$ be a finite set of nondegenerate zeros of $F$ with $h(p_z)>0$. The zeros with $h(p_z)<0$ are
+treated in the same way with $-\xi$ and $-h$. Choose $\delta>0$, $R_0$ and disjoint neighbourhoods $V_z$ of
+the points $p_z$ such that $h>\delta$ and $\abs{(x,t)}^2<R_0$ on $V_z$. The map $(\tilde F,G)$ is locally
+invertible at $p_z$. So for every sufficiently small $\eta\in\R^n$ there are points $p'_z\in V_z$ with
+$\tilde F(p'_z)=\eta$ and $G(p'_z)=0$. By Sard's theorem we can choose $\eta$ and
+$\varepsilon\in(0,\delta)$ such that $(\eta,\varepsilon)$ is not the value of $(\tilde F,h)$ or of
+$(\tilde F,\abs{(x,t)}^2-R_0)$ at a point at which the derivative is not invertible. We apply
+Lemma~\ref{lem:hit} with $\varrho=\abs{(x,t)}^2$ and $R=R_0+\varepsilon$ to the points $p'_z$. The points
+$Q(p'_z)$ are different, and each of them is a solution of one of the systems
+\[
+  \tilde F=\eta,\ h=\varepsilon\qquad\text{or}\qquad\tilde F=\eta,\ \abs{(x,t)}^2=R_0+\varepsilon .
+\]
+All solutions of these systems are nondegenerate, and $e^{x_m}$ does not occur. By the induction
+hypothesis the number of solutions has a bound that does not depend on the parameters
+$c,\eta,\varepsilon,R_0$. So the same is true of the number of elements of $Z$.
+\end{proof}
+
+\subsection{Functions as solutions of systems}
+In the logarithmic coordinate \eqref{eq:logcoord} the product and the power become
+\[
+  \widehat{fg}=\hat f+\hat g,\qquad\widehat{f^g}=\hat f\,e^{\hat g},
+\]
+and composition and inversion are preserved. Let $\EE$ be the smallest set of functions
+$(0,\infty)\to(0,\infty)$ that contains the identity and is closed under $\varphi+\psi$, $\varphi\psi$,
+$\psi e^\varphi$, composition and inversion. It contains $\hat f$ for all $f\in\U(\R_{>1},\{xy,x^y\})$, and
+it contains $\U(\R_+,\{x+y,xy\})$.
+
+\begin{lemma}\label{lem:good}
+Every $\varphi\in\EE$ is real analytic with $\varphi'>0$.
+\end{lemma}
+
+\begin{proof}
+This is preserved by all the operations; for the inversion one uses the inverse function theorem for
+analytic functions.
+\end{proof}
+
+\begin{lemma}\label{lem:system}
+For every $\varphi\in\EE$ there are finitely many exponential polynomials $E_1,\dots,E_n$ in the variables
+$y,w_1,\dots,w_n$ and an index $k$ with the following property. For every $y>0$ there is a zero
+$(y,w)$ of $E_1,\dots,E_n$ with $w_k=\varphi(y)$, and at this point the equations $dE_1=\dots=dE_n=0$ imply
+$dw_k=\varphi'(y)\,dy$, and $dw=0$ if $dy=0$.
+\end{lemma}
+
+\begin{proof}
+For the identity we take the equation $w_1-y=0$. Now let the systems for $\varphi$ and $\psi$ be given,
+with the variables $w_1,\dots,w_n$ and $w'_1,\dots,w'_{n'}$ and with $w_k=\varphi(y)$ and
+$w'_l=\psi(y)$.
+
+For $\varphi+\psi$ we take the equations of both systems with the same $y$, a new variable $w''$ and the
+equation $w''=w_k+w'_l$. In the same way we proceed with $\varphi\psi$ and $\psi e^\varphi$.
+
+For $\varphi\circ\psi$ we take the system of $\psi$, and the system of $\varphi$ with $w'_l$ in the place
+of $y$.
+
+For the inverse function of $\varphi$ we take the system of $\varphi$ with a new variable $w''$ in the
+place of $y$, and the equation $w_k=y$. The two variables only exchange their roles. For $w''=\varphi\inv(y)$
+we get $dy=dw_k=\varphi'(w'')\,dw''$. Since $\varphi'(w'')\ne0$, this determines $dw''$ by $dy$, and so all
+other differentials.
+\end{proof}
+
+\begin{theorem}\label{thm:finite}
+Two different functions in $\EE$ agree at only finitely many points.
+\end{theorem}
+
+\begin{proof}
+Let $\varphi,\psi\in\EE$ and $u=\varphi-\psi$. We take the systems $E$ for $\varphi$ and $E'$ for $\psi$
+with the same $y$ and add the equation $w_k-w'_l=\varepsilon$. For the unknowns $y,w,w'$ this is a system with as many
+equations as unknowns and with the parameter $\varepsilon$. Every $y>0$ with $u(y)=\varepsilon$ gives a
+solution. If $u'(y)\neq0$, this solution is nondegenerate, because $dE=dE'=0$ and $dw_k=dw'_l$ imply
+$u'(y)\,dy=0$, and then all differentials are $0$. So by Theorem~\ref{thm:khovanskii} there is a number $N$
+such that for \emph{every} $\varepsilon$ there are at most $N$ points $y$ with $u(y)=\varepsilon$ and
+$u'(y)\ne0$.
+
+Suppose that $u\ne0$ has at least $2N+2$ zeros. They bound $2N+1$ disjoint intervals. By analyticity $u$
+does not vanish identically on any of them, so each interval contains a point $p_i$ with $u(p_i)\ne0$. By
+Sard's theorem there is an $\varepsilon$ with $0<\varepsilon<\min_i\abs{u(p_i)}$ such that $u'\ne0$ at all
+points with $u=\pm\varepsilon$. By the intermediate value theorem each of the intervals contains a point with
+$u=\varepsilon$ or $u=-\varepsilon$. These are $2N+1$ points, but each of the two values is taken at most
+$N$ times, a contradiction.
+\end{proof}
+
+\subsection{Conjectures 3, 15 and 17}
+\begin{proof}[Proof of Theorem~\ref{G}]
+By Theorem~\ref{thm:finite} two different functions in $\U(\R_{>1},\{xy,x^y\})$ agree at only finitely many
+points. For $g=\id$ this is (1). For (2) let $f,g\in\PI$ be different. Beyond the last point at which
+$f$ and $g$ agree, the continuous function $f-g$ has a constant sign, so $f<_\infty g$ or $g<_\infty f$.
+The compatibility with the operations is shown as in Section~\ref{sec:order}. For the multiplication from
+the right one uses that $c(x)\to\infty$ for $x\to\infty$.
+\end{proof}
+
+By Theorem~\ref{A} we now have two linear coppice orders on $\F$, by the values close to $1$ and by the
+values for large $x$.
+
+\begin{proposition}\label{prop:orders}
+The orders $<_1$ and $<_\infty$ are different.
+\end{proposition}
+
+\begin{proof}
+The trees $1\oplus(1\oplus1)$ and $(1\oplus1)\oplus1$ represent the functions $x^{x^2}$ and $x^{x^x}$. The
+first one is larger for $1<x<2$ and smaller for $x>2$.
+\end{proof}
+
+\subsection{Conjecture 2}
+\begin{proof}[Proof of Theorem~\ref{H}]
+Since $\U(\R_+,\{x+y,xy\})\subseteq\EE$, (1) is contained in Theorem~\ref{thm:finite}. For (2) we show that
+\[
+  f(x)=(2+\sqrt2)\,x\qquad\text{and}\qquad g(x)=(2-\sqrt2)\,x
+\]
+are in $\U(\R_+,\{x+y,xy\})$ and that an integer polynomial that vanishes on the graph of $f$ also vanishes
+on the graph of $g$.
+
+The set contains $x^2=x\cdot x$ and $2x^2=x^2+x^2$, the inverse function $\sqrt{x/2}$ of $2x^2$, and the
+composition $\sqrt{x^2/2}=x/\sqrt2$. So it contains $x/\sqrt2+x/\sqrt2=\sqrt2\,x$ and $f(x)=x+x+\sqrt2\,x$.
+The inverse of $f$ is $x/(2+\sqrt2)$, and because of $2/(2+\sqrt2)=2-\sqrt2$ we have
+$g=f\inv+f\inv$.
+
+Let $P$ be an integer polynomial with $P(x,f(x))=0$ for all $x>0$. For every positive integer $n$ the
+polynomial $P(n,nT)$ in $T$ has integer coefficients and the zero $2+\sqrt2$, hence also the conjugate zero
+$2-\sqrt2$. So the polynomial $P(x,(2-\sqrt2)\,x)$ in $x$ has infinitely many zeros and vanishes
+identically.
+\end{proof}
+
+\begin{inlean}
+Lemma~\ref{lem:polynomial} is \lean{card\_le\_of\_polynomial} in \lean{PolySystem}. The exponential
+polynomials (\lean{ExpPoly S}, where \lean{S} is the set of all $i$ for which $e^{x_i}$ may occur) are in the
+file of the same name; \lean{ExpPoly.exists\_lift} replaces $e^{x_m}$ by a new variable. In \lean{FlowHit}
+Lemma~\ref{lem:hit} is proved as \lean{exists\_hit} with the theorem of Picard--Lindel\"of. There the map
+$Q$ is described only by the properties that are used: it is injective, $h=\varepsilon$ or $\varrho=R$ at
+$Q(p)$, and functions that are constant on the orbits have the same value at $p$ and $Q(p)$. In
+\lean{Khovanskii} the matrix $M$ is \lean{stepMatrix}, the vector field $\xi$ is \lean{stepField}, Sard's
+theorem is \lean{measure\_critical\_values}, the bound for the zeros with $h>0$ or $h<0$ is
+\lean{bounded\_half}, and Theorem~\ref{thm:khovanskii} is \lean{khovanskii}. It says that the following
+proposition is true for all \lean{S}, where \lean{ι} is finite and \lean{κ} is the type of the parameters:
+\begin{leancode}
+def BoundedZeros {ι : Type} [Fintype ι] (S : Set ι) : Prop :=
+  ∀ (κ : Type) (F : ι → (ι → ℝ) → κ → ℝ), (∀ i, ExpPoly S (F i)) →
+    ∃ N : ℕ, ∀ c, ∀ Z : Finset (ι → ℝ),
+      (∀ z ∈ Z, (∀ i, F i z c = 0) ∧ NondegAt (fun x i => F i x c) z) → Z.card ≤ N
+\end{leancode}
+The set $\EE$ is \lean{Tame} in \lean{TameFunctions}. The property in Lemma~\ref{lem:system} is
+\lean{Sys}, with one lemma for each operation (\lean{Sys.binary}, \lean{Sys.comp}, \lean{Sys.inv}).
+Theorem~\ref{thm:finite} is \lean{Tame.eq\_or\_finite}; its first step is \lean{Tame.bounded\_level}, the
+second one \lean{zero\_or\_finite}.
+
+The sets $\U(\R_{>1},\{xy,x^y\})$ and $\U(\R_+,\{x+y,xy\})$ are \lean{MulPow} and \lean{AddMul}. The
+conjectures are the theorems
+\begin{leancode}
+theorem conjecture3 {f : R1 → R1} (hf : MulPow f) (hne : f ≠ id) : {x | f x = x}.Finite
+
+theorem conjecture17 {f : PowInvFun} (hne : f ≠ 1) : {x | f x = x}.Finite
+
+theorem conjecture15 : IsLinearCoppiceOrder fun f g : PowInvFun => LtAtInfty f g
+\end{leancode}
+in \lean{OrderAtInfinity}, where \lean{LtAtInfty} is the relation $<_\infty$. The assertion of Conjecture~2 that
+is false is \lean{Conjecture2} in \lean{PolynomialFunctions}, and \lean{not\_conjecture2} is its negation.
+\end{inlean}
+
 \section{Open questions}\label{sec:questions}
 
 \begin{enumerate}
@@ -1164,14 +1437,16 @@ coppice (without left-commutativity) should be embeddable into a higher operatio
 $H_i=H_4$ for all $i\ge5$. This part is open. The coppice $\CC$ is not sufficient, because all its
 subcoppices are left-commutative.
 
-\item \emph{Behaviour at infinity.} Conjecture~15 of \cite{T} says that $\PI$ is linearly ordered by
-the values of the functions for $x\to\infty$, and Conjecture~17 says that every function in $\PI$
-other than $\id$ has only finitely many fixed points (the exception is implicit in the thesis, compare
-Conjecture~3 there). We expect both to follow from Wilkie's theorem \cite{W} that the real exponential field
-is o-minimal: every $f\in\PI$ is definable in it and, by induction, real analytic with $f'>0$. So for
-$f,g\in\PI$ the set $\{x>1:f(x)<g(x)\}$ is a finite union of points and intervals, and the same
-holds for $\{x>1:f(x)=g(x)\}$. If the latter set is infinite, it contains an interval, and $f=g$ by
-analyticity. This is a sketch; it is \emph{not} formalised.
+\item \emph{A correct form of Conjecture~2.} By Theorem~\ref{H} an integer polynomial does not determine
+a function in $\U(\R_+,\{x+y,xy\})$. We expect that every such function $f$ satisfies $P(x,f(x))=0$ with
+an integer polynomial $P\ne0$, because the functions that are algebraic over $\Q(x)$ are closed under the
+operations in question. This is \emph{not} formalised. Which functions of the class have the same
+irreducible polynomial?
+
+\item \emph{Wilkie's theorem.} With Lemma~\ref{lem:good}, Theorem~\ref{G} also follows from the theorem of
+Wilkie \cite{W} that the real exponential field is o-minimal, which says much more than Theorem~\ref{thm:khovanskii}: every subset
+of $\R$ that is definable with $+$, $\cdot$, $<$ and $\exp$, also with quantifiers, is a finite union of
+points and intervals. We do not need this, and it is \emph{not} formalised.
 \end{enumerate}
 
 \clearpage
@@ -1215,6 +1490,16 @@ Theorem~\ref{thm:limits} & \lean{FracTree.mem\_evalClosure} & \lean{PowerLimit} 
 Theorem~\ref{thm:nontrivial} & \lean{EvalCompletion.operations},
   \lean{EvalCompletion.op\_two\_pt\_ne} & \lean{NontrivialOperations} \\
 Theorem~\ref{F} & \lean{exists\_nontrivial\_hypercoppice} & \lean{NontrivialOperations} \\
+Lemma~\ref{lem:polynomial} & \lean{card\_le\_of\_polynomial} & \lean{PolySystem} \\
+Lemma~\ref{lem:hit} & \lean{exists\_hit} & \lean{FlowHit} \\
+Theorem~\ref{thm:khovanskii} & \lean{khovanskii} & \lean{Khovanskii} \\
+Lemmas~\ref{lem:good}, \ref{lem:system} & \lean{Tame.good}, \lean{Tame.sys} & \lean{TameFunctions} \\
+Theorem~\ref{thm:finite} & \lean{Tame.eq\_or\_finite} & \lean{TameFunctions} \\
+Theorem~\ref{G} & \lean{MulPow.eq\_or\_finite}, \lean{conjecture3}, \lean{conjecture17},
+  \lean{conjecture15} & \lean{OrderAtInfinity} \\
+Proposition~\ref{prop:orders} & \lean{FracTree.ltAtInfty\_ne\_ltAtOne} & \lean{OrderAtInfinity} \\
+Theorem~\ref{H} & \lean{AddMul.eq\_or\_finite}, \lean{AddMul.finite\_fixed\_points},
+  \lean{not\_conjecture2} & \lean{PolynomialFunctions} \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -1222,6 +1507,9 @@ Theorem~\ref{F} & \lean{exists\_nontrivial\_hypercoppice} & \lean{NontrivialOper
 \begin{thebibliography}{9}\small
 
 \bibitem{Ax} J.~Ax, \emph{On Schanuel's conjectures}, Ann. of Math. (2) \textbf{93} (1971), 252--268.
+
+\bibitem{K} A.~G.~Khovanski\u\i, \emph{Fewnomials}, Translations of Mathematical Monographs
+\textbf{88}, American Mathematical Society, 1991.
 
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the
 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020,

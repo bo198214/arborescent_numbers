@@ -27,3 +27,10 @@ public import ArborescentNumbers.HigherOperations
 public import ArborescentNumbers.FunctionTopology
 public import ArborescentNumbers.PowerLimit
 public import ArborescentNumbers.NontrivialOperations
+public import ArborescentNumbers.PolySystem
+public import ArborescentNumbers.ExpPoly
+public import ArborescentNumbers.FlowHit
+public import ArborescentNumbers.Khovanskii
+public import ArborescentNumbers.TameFunctions
+public import ArborescentNumbers.OrderAtInfinity
+public import ArborescentNumbers.PolynomialFunctions
