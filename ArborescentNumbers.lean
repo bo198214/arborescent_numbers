@@ -10,8 +10,14 @@ public import ArborescentNumbers.ExtendDerivation
 public import ArborescentNumbers.Exponential
 public import ArborescentNumbers.Ax
 public import ArborescentNumbers.FormalSeries
+public import ArborescentNumbers.ExpIndependence
 public import ArborescentNumbers.ClosedSet
 public import ArborescentNumbers.Expansion
 public import ArborescentNumbers.MainTheorem
 public import ArborescentNumbers.CoppiceOrder
 public import ArborescentNumbers.OrderAtOne
+public import ArborescentNumbers.SlopeSeries
+public import ArborescentNumbers.SlopeFaithful
+public import ArborescentNumbers.SlopeTopology
+public import ArborescentNumbers.SlopeDense
+public import ArborescentNumbers.Completion

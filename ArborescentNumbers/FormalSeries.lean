@@ -19,32 +19,40 @@ namespace Arborescent
 
 open PowerSeries
 
-/-- `exp ∘ φ` for a power series `φ` without constant term. -/
-noncomputable def expS (φ : ℚ⟦X⟧) : ℚ⟦X⟧ := (exp ℚ).subst φ
+section ExpS
 
-theorem hasSubst_of_zero {φ : ℚ⟦X⟧} (h : constantCoeff φ = 0) : HasSubst φ :=
+variable {R : Type*} [Field R]
+
+theorem hasSubst_of_zero {φ : R⟦X⟧} (h : constantCoeff φ = 0) : HasSubst φ :=
   .of_constantCoeff_zero' h
 
-theorem constantCoeff_subst' {φ ψ : ℚ⟦X⟧} (hψ : constantCoeff ψ = 0) :
+theorem constantCoeff_subst' {φ ψ : R⟦X⟧} (hψ : constantCoeff ψ = 0) :
     constantCoeff (φ.subst ψ) = constantCoeff φ :=
   constantCoeff_subst_of_constantCoeff_zero hψ φ
 
-theorem constantCoeff_expS {φ : ℚ⟦X⟧} (h : constantCoeff φ = 0) :
+variable [Algebra ℚ R]
+
+/-- `exp ∘ φ` for a power series `φ` without constant term. -/
+noncomputable def expS (φ : R⟦X⟧) : R⟦X⟧ := (exp R).subst φ
+
+theorem constantCoeff_expS {φ : R⟦X⟧} (h : constantCoeff φ = 0) :
     constantCoeff (expS φ) = 1 := by
   rw [expS, constantCoeff_subst' h, constantCoeff_exp]
 
-theorem expS_ne_zero {φ : ℚ⟦X⟧} (h : constantCoeff φ = 0) : expS φ ≠ 0 := by
+theorem expS_ne_zero {φ : R⟦X⟧} (h : constantCoeff φ = 0) : expS φ ≠ 0 := by
   intro h0
   have := constantCoeff_expS h
   rw [h0, map_zero] at this
   exact zero_ne_one this
 
-theorem derivative_expS {φ : ℚ⟦X⟧} (h : constantCoeff φ = 0) :
+theorem derivative_expS {φ : R⟦X⟧} (h : constantCoeff φ = 0) :
     d⁄dX (expS φ) = expS φ * d⁄dX φ := by
   rw [expS, derivative_subst (hasSubst_of_zero h), derivative_exp]
 
+variable [CharZero R]
+
 /-- `exp ∘ φ` is determined by its logarithmic derivative. -/
-theorem eq_expS {φ u : ℚ⟦X⟧} (h : constantCoeff φ = 0) (hu : constantCoeff u = 1)
+theorem eq_expS {φ u : R⟦X⟧} (h : constantCoeff φ = 0) (hu : constantCoeff u = 1)
     (hd : d⁄dX u = u * d⁄dX φ) : u = expS φ := by
   have hne : constantCoeff (expS φ) ≠ 0 := by rw [constantCoeff_expS h]; exact one_ne_zero
   have h1 : u * (expS φ)⁻¹ = 1 := by
@@ -59,9 +67,9 @@ theorem eq_expS {φ u : ℚ⟦X⟧} (h : constantCoeff φ = 0) (hu : constantCoe
     _ = expS φ * (u * (expS φ)⁻¹) := by ring
     _ = expS φ := by rw [h1, mul_one]
 
-@[simp] theorem expS_zero : expS 0 = 1 := (eq_expS (by simp) (by simp) (by simp)).symm
+@[simp] theorem expS_zero : expS (0 : R⟦X⟧) = 1 := (eq_expS (by simp) (by simp) (by simp)).symm
 
-theorem expS_add {φ ψ : ℚ⟦X⟧} (hφ : constantCoeff φ = 0) (hψ : constantCoeff ψ = 0) :
+theorem expS_add {φ ψ : R⟦X⟧} (hφ : constantCoeff φ = 0) (hψ : constantCoeff ψ = 0) :
     expS (φ + ψ) = expS φ * expS ψ := by
   refine (eq_expS (by rw [map_add, hφ, hψ, add_zero]) ?_ ?_).symm
   · rw [map_mul, constantCoeff_expS hφ, constantCoeff_expS hψ, one_mul]
@@ -69,19 +77,22 @@ theorem expS_add {φ ψ : ℚ⟦X⟧} (hφ : constantCoeff φ = 0) (hψ : consta
     simp only [smul_eq_mul]
     ring
 
-theorem expS_neg_mul {φ : ℚ⟦X⟧} (hφ : constantCoeff φ = 0) : expS (-φ) * expS φ = 1 := by
+theorem expS_neg_mul {φ : R⟦X⟧} (hφ : constantCoeff φ = 0) : expS (-φ) * expS φ = 1 := by
   rw [← expS_add (by rw [map_neg, hφ, neg_zero]) hφ, neg_add_cancel, expS_zero]
 
-theorem expS_injective {φ ψ : ℚ⟦X⟧} (hφ : constantCoeff φ = 0) (hψ : constantCoeff ψ = 0)
+theorem expS_injective {φ ψ : R⟦X⟧} (hφ : constantCoeff φ = 0) (hψ : constantCoeff ψ = 0)
     (h : expS φ = expS ψ) : φ = ψ := by
   refine derivative.ext ?_ (hφ.trans hψ.symm)
   have h1 := congrArg (d⁄dX) h
   rw [derivative_expS hφ, derivative_expS hψ, ← h] at h1
   exact mul_left_cancel₀ (expS_ne_zero hφ) h1
 
-theorem subst_expS {φ ψ : ℚ⟦X⟧} (hφ : constantCoeff φ = 0) (hψ : constantCoeff ψ = 0) :
+omit [CharZero R] in
+theorem subst_expS {φ ψ : R⟦X⟧} (hφ : constantCoeff φ = 0) (hψ : constantCoeff ψ = 0) :
     (expS φ).subst ψ = expS (φ.subst ψ) :=
   subst_comp_subst_apply (hasSubst_of_zero hφ) (hasSubst_of_zero hψ) _
+
+end ExpS
 
 /-- Formal power series over `ℚ` that are tangent to the identity. -/
 @[ext] structure TSeries where

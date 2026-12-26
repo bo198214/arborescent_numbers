@@ -11,12 +11,16 @@ The repository contains proofs of three conjectures of the thesis:
 - **Conjecture 13**: `F` allows a linear coppice order.
 - **Conjecture 4**: the function `x ↦ xⁿ` on `F` is injective for each `n ≥ 1`.
 
+It also contains a **topological completion of `F`**, the analogue of the step from `ℚ₊` to `ℝ₊` that
+Section 8 of the thesis asks for.
+
 ## Main results
 
 ```lean
 theorem Arborescent.conjecture16 : Conjecture16   -- Nonempty (FracTree ≃ᶜ PowInvFun)
 theorem Arborescent.conjecture13 : Conjecture13   -- ∃ r, IsLinearCoppiceOrder r
 theorem Arborescent.conjecture4  : Conjecture4    -- ∀ n ≥ 1, x ↦ xⁿ is injective on FracTree
+theorem Arborescent.exists_bilateral_completion   -- F is dense in a complete connected coppice
 ```
 
 The proofs have no `sorry` and use only the standard axioms of Lean (`propext`, `Classical.choice`,
@@ -47,6 +51,25 @@ respect this order, and it is linear because two functions with different expans
 near `1` (Prop. 126 for `a = 1`). The isomorphism transports the order to `F`. In a linearly ordered
 coppice `x < y` implies `xⁿ < yⁿ`, so powers are injective.
 
+## A completion of `F`
+
+Order completions are commutative (Prop. 132), so the completion has to be topological. The formal
+power series `aX + bX² + ⋯` with real coefficients and `a > 0` form a coppice `SlopeSeries ℝ` with
+composition as multiplication and `φ ⊕ ψ = ψ + exp φ - 1`. This is the expansion of functions with
+`f ⊕ g = g ^ (f / e)` at their common fixed point `e`, in the coordinate `ln ln x`; at the fixed point
+`1` used above all series start with `X`, and the size of a tree is not visible in the linear
+coefficient. With the topology of convergence of all coefficients:
+
+- `F` embeds into `SlopeSeries ℝ`. The proof is that of Conjecture 16, with closed sets for the
+  bracket `X + ∑ (exp αᵢ - 1)`.
+- `SlopeSeries ℝ` is a connected Hausdorff topological coppice, complete in the bilateral uniformity.
+- `F` is dense, by induction on the order of approximation. The induction step uses commutators,
+  which provide elements of `F` with every order of contact with `1`.
+- The size `|x| : F → ℚ₊` extends to the slope `a`, a continuous homomorphism onto `ℝ₊`.
+
+This is the completion for one particular topology on `F`. Whether it can be heightened to a higher
+operations coppice (Conjecture 21) is not treated.
+
 ## Files
 
 | File | Thesis | Content |
@@ -57,10 +80,13 @@ coppice `x < y` implies `xⁿ < yⁿ`, so powers are injective.
 | `Conjecture16.lean` | Conj. 16 | the universal map `π : F → P°_I`, its surjectivity, the statement |
 | `Word.lean`, `Loop.lean` | Def. 25, 27 | step 4 |
 | `ExtendDerivation.lean`, `Exponential.lean`, `Ax.lean` | | step 3: Ax's theorem in the form needed |
-| `FormalSeries.lean`, `ClosedSet.lean` | | step 2: the coppice of power series, linear independence |
+| `FormalSeries.lean`, `ExpIndependence.lean`, `ClosedSet.lean` | | step 2: the coppice of power series, linear independence |
 | `Expansion.lean`, `MainTheorem.lean` | Conj. 16 | step 1 and `conjecture16` |
 | `CoppiceOrder.lean` | Def. 40, Conj. 4, 13 | coppice orders, the statements, Conj. 13 ⇒ Conj. 4 |
 | `OrderAtOne.lean` | Def. 44, Prop. 126, Conj. 4, 13 | the order at `1`, `conjecture13`, `conjecture4` |
+| `SlopeSeries.lean`, `SlopeFaithful.lean` | | the coppice `SlopeSeries`, the embedding of `F` |
+| `SlopeTopology.lean` | Def. 41, Section 8 | topological coppices, continuity, connectedness, completeness |
+| `SlopeDense.lean`, `Completion.lean` | Section 8 | density of `F`, `exists_bilateral_completion` |
 
 Notation: the thesis' `x ⊕ y` is `x + y` and `x∼` is `x⁻¹`. In `P°_I`, `(f + g)(x) = g(x) ^ f(x)` and
 `f * g` is the composition `f ∘ g`.
