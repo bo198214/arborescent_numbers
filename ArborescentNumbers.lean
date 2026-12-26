@@ -6,3 +6,6 @@ public import ArborescentNumbers.PowerInverseIterated
 public import ArborescentNumbers.Conjecture16
 public import ArborescentNumbers.Word
 public import ArborescentNumbers.Loop
+public import ArborescentNumbers.ExtendDerivation
+public import ArborescentNumbers.Exponential
+public import ArborescentNumbers.Ax
