@@ -6,7 +6,8 @@ public import ArborescentNumbers.PowerInverseIterated
 /-!
 # Statement of Conjecture 16: `P°_I ≅ F`
 
-This file only *states* the conjecture (as a `Prop`); it is not proved here yet.
+This file only *states* the conjecture (as a `Prop`); the proof is `conjecture16` in
+`ArborescentNumbers/MainTheorem.lean`.
 -/
 
 @[expose] public section
