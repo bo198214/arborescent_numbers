@@ -13,3 +13,5 @@ public import ArborescentNumbers.FormalSeries
 public import ArborescentNumbers.ClosedSet
 public import ArborescentNumbers.Expansion
 public import ArborescentNumbers.MainTheorem
+public import ArborescentNumbers.CoppiceOrder
+public import ArborescentNumbers.OrderAtOne

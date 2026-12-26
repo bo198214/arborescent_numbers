@@ -253,6 +253,57 @@ theorem inverse (hF : HasExpansion F φ) (h0 : constantCoeff φ = 0) (h1 : coeff
   simp only [Function.comp_apply, hFG y hy, Polynomial.aeval_X]
   ring
 
+theorem sub (hF : HasExpansion F φ) (hG : HasExpansion G ψ) :
+    HasExpansion (fun y => F y - G y) (φ - ψ) := by
+  have h := hF.add ((const (-1)).mul hG)
+  have e : φ + C (-1) * ψ = φ - ψ := by rw [map_neg, map_one]; ring
+  rw [e] at h
+  exact h.congr fun y _ => by push_cast; ring
+
+/-- The sign of a function near `0+` is the sign of the first nonzero coefficient. -/
+theorem eventually_pos (hF : HasExpansion F φ) {n : ℕ} (h0 : ∀ m < n, coeff m φ = 0)
+    (hn : 0 < coeff n φ) : ∀ᶠ y in 𝓝[>] 0, 0 < F y := by
+  set c : ℚ := coeff n φ with hc
+  have hcR : (0 : ℝ) < c := by exact_mod_cast hn
+  have h1 := hF.isBigO (n := n + 1) (p := Polynomial.monomial n c) (by
+    rw [X_pow_dvd_iff]
+    intro m hm
+    rw [map_sub, Polynomial.coeff_coe, Polynomial.coeff_monomial]
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hm with hm | rfl
+    · rw [h0 m hm, Finsupp.single_eq_of_ne (ne_of_lt hm), sub_zero]
+    · rw [Finsupp.single_eq_same, ← hc, sub_self])
+  have h2 : (fun y : ℝ => y ^ (n + 1)) =o[𝓝[>] 0] fun y => y ^ n :=
+    (isLittleO_pow_pow n.lt_succ_self).mono nhdsWithin_le_nhds
+  filter_upwards [(h1.trans_isLittleO h2).def (half_pos hcR), self_mem_nhdsWithin] with y hy hy0
+  have hyn : (0 : ℝ) < y ^ n := pow_pos hy0 n
+  rw [Polynomial.aeval_monomial, Real.norm_eq_abs, Real.norm_eq_abs, abs_of_pos hyn] at hy
+  have h3 := (abs_le.mp hy).1
+  have h4 : (algebraMap ℚ ℝ) c = (c : ℝ) := rfl
+  rw [h4] at h3
+  nlinarith [mul_pos hcR hyn]
+
+/-- Two functions with different expansions are comparable near `0+`. -/
+theorem eventually_lt_or_lt (hF : HasExpansion F φ) (hG : HasExpansion G ψ) (h : φ ≠ ψ) :
+    (∀ᶠ y in 𝓝[>] 0, F y < G y) ∨ ∀ᶠ y in 𝓝[>] 0, G y < F y := by
+  classical
+  have hex : ∃ n, coeff n φ ≠ coeff n ψ := by
+    by_contra hcon
+    push Not at hcon
+    exact h (PowerSeries.ext hcon)
+  have hmin : ∀ m < Nat.find hex, coeff m φ = coeff m ψ := fun m hm =>
+    not_not.mp (Nat.find_min hex hm)
+  rcases lt_or_gt_of_ne (Nat.find_spec hex) with hlt | hlt
+  · left
+    refine ((hG.sub hF).eventually_pos (n := Nat.find hex) (fun m hm => ?_) ?_).mono
+      fun y hy => sub_pos.mp hy
+    · rw [map_sub, hmin m hm, sub_self]
+    · rw [map_sub]; exact sub_pos.mpr hlt
+  · right
+    refine ((hF.sub hG).eventually_pos (n := Nat.find hex) (fun m hm => ?_) ?_).mono
+      fun y hy => sub_pos.mp hy
+    · rw [map_sub, hmin m hm, sub_self]
+    · rw [map_sub]; exact sub_pos.mpr hlt
+
 end HasExpansion
 
 end Arborescent
