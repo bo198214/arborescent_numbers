@@ -4,3 +4,5 @@ public import ArborescentNumbers.Coppice
 public import ArborescentNumbers.FractionalTree
 public import ArborescentNumbers.PowerInverseIterated
 public import ArborescentNumbers.Conjecture16
+public import ArborescentNumbers.Word
+public import ArborescentNumbers.Loop
