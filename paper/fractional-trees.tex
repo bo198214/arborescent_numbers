@@ -6,7 +6,7 @@
 \usepackage{microtype}
 \usepackage{amsmath,amssymb,amsthm,mathtools}
 \usepackage{enumitem}
-\usepackage{booktabs,tabularx,float}
+\usepackage{booktabs,longtable,array}
 \usepackage{framed}
 \usepackage{fancyvrb}
 \usepackage{newunicodechar}
@@ -32,6 +32,8 @@
 \newunicodechar{∧}{\ensuremath{\wedge}}
 \newunicodechar{ι}{\ensuremath{\iota}}
 \newunicodechar{κ}{\ensuremath{\kappa}}
+\newunicodechar{↔}{\ensuremath{\leftrightarrow}}
+\newunicodechar{ₘ}{\ensuremath{{}_{m}}}
 \DefineVerbatimEnvironment{leancode}{Verbatim}{fontsize=\footnotesize,xleftmargin=1em}
 \newenvironment{inlean}{\begin{leftbar}\small\noindent\textbf{In Lean.}\ }{\end{leftbar}}
 
@@ -62,6 +64,9 @@
 \newcommand{\id}{\mathrm{id}}
 \newcommand{\abs}[1]{\lvert #1\rvert}
 \newcommand{\up}[1]{\mathbin{\uparrow_{#1}}}
+\newcommand{\frc}[2]{\langle #1\mid#2\rangle}
+\newcommand{\val}[1]{\overline{#1}}
+\newcommand{\red}{\operatorname{red}}
 \newcommand{\spanZ}[1]{\langle #1\rangle_{\Z}}
 \newcommand{\lean}[1]{\texttt{#1}}
 \DeclareMathOperator{\Der}{Der}
@@ -171,7 +176,7 @@ $i\ge4$ already $\F$ acts nontrivially on $H_i$.
 In particular this proves Conjecture~19 of \cite{T}, which asks for a higher operations coppice with
 $H_i=H_4$ for all $i\ge5$, and the part of Conjecture~20 that concerns $\F$.
 
-The last two theorems are about fixed points and about the behaviour of the functions for large $x$. For
+The next two theorems are about fixed points and about the behaviour of the functions for large $x$. For
 an interval $I$ and a set $A$ of operations on $I$ let $\U(I,A)$ be the smallest set of functions $I\to I$
 that contains the identity and is closed under the operations in $A$, composition and inversion
 \cite[Def.~21]{T}. So $\PI=\U(\R_{>1},\{y^x\})$.
@@ -200,6 +205,25 @@ graph is contained in the zero set of a suitable integer polynomial, and that in
 only finitely many fixed points. By Theorem~\ref{H} the first assertion is false and the second one is
 true.
 
+The last two theorems are about computations in $\F$. Every fractional tree can be written as a fraction
+$[a_1,\dots,a_m]\inv[b_1,\dots,b_n]$ whose denominators $a_i$ and numerators $b_j$ are again such
+fractions. A \emph{tree fraction} is an expression of this kind, up to the order of the denominators and
+numerators. Different tree fractions can have the same value in $\F$. A tree fraction is \emph{reduced} if
+on no level a denominator and a numerator can be removed without changing the value.
+
+\begin{maintheorem}[Section 5.3 of \cite{T}]\label{I}
+There is an algorithm that transforms every tree fraction $r$ into a reduced tree fraction $\red(r)$ with
+the same value. Two tree fractions $r$ and $s$ have the same value in $\F$ if and only if
+$\red(r)=\red(s)$. So every fractional tree is the value of exactly one reduced tree fraction.
+\end{maintheorem}
+
+\begin{maintheorem}\label{J}
+\begin{enumerate}
+\item The equality in $\F$ and the order on $\F$ given by the values close to $1$ are decidable.
+\item The order $<_\infty$ is decidable for the fractional trees that can be written without inverses.
+\end{enumerate}
+\end{maintheorem}
+
 \subsection{How the proofs work}
 The main tool for Theorems~\ref{A} and~\ref{C} is a criterion (Theorem~\ref{thm:criterion}): a
 homomorphism from $\F$ to a left-commutative coppice is injective as soon as each element
@@ -217,6 +241,10 @@ finitely many nondegenerate real solutions, and their number has a bound that do
 coefficients (Theorem~\ref{thm:khovanskii}). We did not find a formal proof of this theorem, so it is
 proved here as well.
 
+Theorem~\ref{I} is purely algebraic. The main observation is that for $u=[A]\inv[B]$ the formal difference
+$B-Au$ depends only on $u$. In a reduced fraction nothing cancels in this difference, so that $B$ and $Au$
+are determined by $u$. The algorithms in Theorem~\ref{J} follow from the proofs of the other theorems.
+
 \subsection{What Lean checks, and what remains to be checked}
 Lean~\cite{Lean4} guarantees that each theorem follows from the definitions. The project is based on
 the library Mathlib~\cite{mathlib}, contains no unproved assumptions (\lean{sorry}), and uses only the
@@ -226,19 +254,9 @@ in Section~\ref{sec:questions} are not.
 
 What Lean cannot know is whether the definitions express what is meant. This remains to be checked by
 the reader, and it needs only a few definitions. The most important ones are shown in the boxes of
-Sections~\ref{sec:coppices}, \ref{sec:order}, \ref{sec:third} and~\ref{sec:infinity}.
+Sections~\ref{sec:coppices}, \ref{sec:cancel}, \ref{sec:order}, \ref{sec:third} and~\ref{sec:infinity}.
 
-After installing Lean the proofs can be checked with
-\begin{leancode}
-lake exe cache get
-lake build
-\end{leancode}
-in the project folder; the first command downloads the compiled library. In a Lean file that begins
-with \lean{import ArborescentNumbers} the command
-\begin{leancode}
-#print axioms Arborescent.conjecture16
-\end{leancode}
-shows the axioms used by the proof of Conjecture~16.
+The file \lean{README.md} of the project describes how to check the proofs on one's own computer.
 
 \subsection{Notation}
 All names of the project are in the namespace \lean{Arborescent}. The files are in the folder
@@ -255,6 +273,7 @@ $x\oplus y$, $xy$, $x\inv$ & \lean{x + y}, \lean{x * y}, \lean{x\textsuperscript
 $\F$, $\abs t$ & \lean{FracTree}, \lean{FracTree.size} & fractional trees and their size \\
 $\PI$, $\pi$ & \lean{PowInvFun}, \lean{toPowInvFun} & power-inverse-iterated functions \\
 $[a_1,\dots,a_k]$ & \lean{bracket} & bracket of a multiset \\
+$\F^*$, $\val r$, $\red(r)$ & \lean{TreeFrac}, \lean{val}, \lean{reduce} & tree fractions, value, reduced form \\
 $\T$, $\sigma$ & \lean{TSeries}, \lean{FracTree.lift TSeries} & series $X+a_2X^2+\cdots$ over $\Q$ \\
 $\J(R)$, $\iota$ & \lean{SlopeSeries R}, \lean{FracTree.toSlope} & series $aX+bX^2+\cdots$ over $R$, $a>0$ \\
 $x^t$, $a\up{i}x$ & \lean{SlopeSeries.rpow x t}, \lean{S.op i a x} & real powers, higher operations \\
@@ -427,6 +446,225 @@ word into the pieces used in the claim is \lean{Word.mem\_neg\_pos}. The walk al
 \lean{Word.shift\_ev\_of\_supply}, where $M$ is called the supply: positive letters add to it, negative
 letters consume from it. The induction step is \lean{Word.ev\_eq\_one\_of\_smaller}, and the theorem is
 \lean{FracTree.injective\_of\_bracket}.
+\end{inlean}
+
+\section{Cancelling tree fractions}\label{sec:cancel}
+
+This section is about the representation of fractional trees by fractions \cite[Section~5.3]{T}. The
+statements are those of the thesis, but the proofs are different.
+
+\subsection{Formal differences}
+For a set $X$ let $\Z^{(X)}$ be the free abelian group with the basis $X$. For a finite multiset $A$ in $X$
+let $\Sigma A\in\Z^{(X)}$ be the sum of its elements. So $\Sigma A=\Sigma B$ if and only if $A=B$. If $X$ is
+a group, it acts on $\Z^{(X)}$ from the right by $(\sum n_x\,x)\,v=\sum n_x\,(xv)$.
+
+\begin{lemma}\label{lem:marked}
+Let $X$ be a left-commutative coppice. Then $X\times\Z^{(X)}$ with
+\[
+  1=(1,0),\qquad (u,m)(v,n)=(uv,\,mv+n),\qquad (u,m)\oplus(v,n)=(u\oplus v,\,u+n)
+\]
+is a left-commutative coppice.
+\end{lemma}
+
+\begin{proof}
+Both $((u,m)(v,n))(w,p)$ and $(u,m)((v,n)(w,p))$ are $(uvw,\,mvw+nw+p)$, and the inverse of $(u,m)$ is
+$(u\inv,-mu\inv)$. The second component of $\bigl((u,m)\oplus(v,n)\bigr)(w,p)$ is $(u+n)w+p=uw+(nw+p)$, which
+is that of $(u,m)(w,p)\oplus(v,n)(w,p)$. The second component of $(u,m)\oplus((v,n)\oplus(w,p))$ is $u+v+p$,
+which is symmetric in $u$ and $v$.
+\end{proof}
+
+We apply this to $X=\F$. The first component of the canonical homomorphism $\F\to\F\times\Z^{(\F)}$ is the
+canonical homomorphism $\F\to\F$, the identity. So this homomorphism is $u\mapsto(u,D(u))$ with a function
+$D$ that satisfies
+\begin{equation}\label{eq:D}
+  D(1)=0,\qquad D(u\oplus v)=u+D(v),\qquad D(uv)=D(u)\,v+D(v),
+\end{equation}
+and hence $D(A\oplus z)=\Sigma A+D(z)$ and $D([A])=\Sigma A$ for finite multisets $A$ in $\F$.
+
+\begin{proposition}[{\cite[Prop.~67]{T}}]\label{prop:bracket}
+If $[A]=[B]$ for finite multisets $A,B$ in $\F$, then $A=B$.
+\end{proposition}
+
+\begin{proof}
+$\Sigma A=D([A])=D([B])=\Sigma B$.
+\end{proof}
+
+A left-commutative coppice is \emph{cancellative} if $a\oplus x=a\oplus y$ implies $x=y$.
+
+\begin{theorem}[{\cite[Prop.~75]{T}}]\label{thm:cancellative}
+$\F$ is cancellative.
+\end{theorem}
+
+\begin{proof}
+Let $\equiv$ be the intersection of all congruences on $\F$ with a cancellative quotient, let
+$\F'=\F/{\equiv}$, and let $\rho\colon\F\to\F'$ be the canonical homomorphism. Then $\F'$ is cancellative,
+too: if $a\oplus x\equiv a\oplus y$, then $x$ and $y$ are congruent for each of these congruences. Every
+homomorphism from $\F$ to a cancellative coppice factors through $\rho$. By
+Theorem~\ref{thm:criterion} it is enough to show that $[\rho(A)]=[\rho(B)]$ implies $\rho(A)=\rho(B)$ for
+finite multisets $A,B$ in $\F$.
+
+The coppice $\F'\times\Z^{(\F')}$ of Lemma~\ref{lem:marked} is cancellative, because $\F'$ and the group
+$\Z^{(\F')}$ are. So the canonical homomorphism $\F\to\F'\times\Z^{(\F')}$ factors through $\rho$. Since
+$\rho([A])=\rho([B])$, it has the same value at $[A]$ and $[B]$. As in \eqref{eq:D} the second components
+of these values are $\Sigma\rho(A)$ and $\Sigma\rho(B)$, and we get $\rho(A)=\rho(B)$.
+\end{proof}
+
+\begin{lemma}\label{lem:cancel}
+Let $u\in\F$, and let $A,B,C,E$ be finite multisets in $\F$.
+\begin{enumerate}
+\item If $u=[A]\inv[B]=[C]\inv[E]$, then $\Sigma B-\Sigma Au=\Sigma E-\Sigma Cu$.
+\item $u=[C\uplus A]\inv[Cu\uplus B]$ if and only if $u=[A]\inv[B]$.
+\item Let $u=[A\uplus\{a\}]\inv[B\uplus\{b\}]$. Then $u=[A]\inv[B]$ if and only if $au=b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) From $[B]=[A]\,u=Au\oplus u$ we get $\Sigma B=\Sigma Au+D(u)$. So both sides are equal to $D(u)$.
+
+(2) By \eqref{eq:shift} we have $[C\uplus A]\,u=Cu\oplus[A]\,u$ and $[Cu\uplus B]=Cu\oplus[B]$. Since $\F$ is
+cancellative, these are equal if and only if $[A]\,u=[B]$.
+
+(3) If $au=b$, this is (2) with $C=\{a\}$. If $u=[A]\inv[B]$, then (1) gives $b-au=0$.
+\end{proof}
+
+\subsection{Reduced tree fractions}
+
+\begin{definition}[{\cite[Def.~34]{T}}]
+The set $\F^*$ of \emph{tree fractions} is the smallest set that contains with all finite multisets
+$A,B\subset\F^*$ also the pair $\frc AB$. The elements of $A$ are the \emph{denominators} and those of $B$ the
+\emph{numerators} of $\frc AB$. The \emph{value} of a tree fraction is the element
+\[
+  \val{\frc AB}=[\val A]\inv[\val B]
+\]
+of $\F$, where $\val A$ is the multiset of the values of the elements of $A$. The tree fraction $\frc AB$ is
+\emph{reduced} if all elements of $A$ and $B$ are reduced and if there are no $a\in A$, $b\in B$ such that
+$\frc{A\setminus\{a\}}{B\setminus\{b\}}$ has the same value as $\frc AB$.
+\end{definition}
+
+For example $\frc\emptyset\emptyset$ has the value $1$ and will also be denoted by $1$, and $\frc\emptyset{1}$
+has the value $[1]=2$. The tree fraction $\frc{1}{1,\frc\emptyset{1}}$ is not reduced: its value is
+$[1]\inv[1,2]=2\inv(2\cdot2)=2$, because $2\cdot2=(1\oplus1)\,2=2\oplus(1\oplus1)=[1,2]$. The denominator $1$ can be
+removed together with the numerator $\frc\emptyset{1}$, but not together with the numerator $1$. By
+Lemma~\ref{lem:cancel} the reason is that $1\cdot2=2$ and $1\cdot2\neq1$.
+
+\begin{theorem}[{\cite[Prop.~76]{T}}]\label{thm:unique}
+Two reduced tree fractions with the same value are equal.
+\end{theorem}
+
+\begin{proof}
+Let $r=\frc AB$ and $s=\frc CE$ be reduced with the value $u$. We use induction on $r$ and assume that the
+assertion is true for the elements of $A$ and $B$. By Lemma~\ref{lem:cancel}\,(3) the multisets $\val B$ and
+$\val Au$ have no common element, and neither have $\val E$ and $\val Cu$. By Lemma~\ref{lem:cancel}\,(1)
+\[
+  \Sigma\val B-\Sigma\val Au=\Sigma\val E-\Sigma\val Cu .
+\]
+So $\val B$ and $\val E$ are both the positive part of this element of $\Z^{(\F)}$, and $\val Au$ and
+$\val Cu$ are both the negative part. Hence $\val B=\val E$ and $\val A=\val C$. By the induction hypothesis
+$B=E$ and $A=C$.
+\end{proof}
+
+\subsection{The cancellation algorithm}
+A tree fraction can be reduced by removing pairs $a,b$ with $\val au=\val b$, where $u$ is the value. But this
+condition is an equation in $\F$. The algorithm has to replace it by a comparison of tree fractions. As in the
+thesis it is based on a multiplication of reduced tree fractions \cite[Def.~35]{T}.
+
+Let $r\inv=\frc BA$ for $r=\frc AB$. If $r$ is reduced, then so is $r\inv$, and its value is $\val r\inv$. Now
+let $r=\frc AB$ and $s=\frc CE$ be reduced. The product $r\cdot s$ is defined by recursion:
+\begin{enumerate}
+\item Remove the common elements of $B$ and $C$: let $G=B\cap C$, $B=G\uplus B'$ and $C=G\uplus C'$. Compute
+$P=\{c\cdot r\inv:c\in C'\}$ and $Q=\{b\cdot s:b\in B'\}$.
+\item For all $a\in A$, $e\in E$ compute $w=a\inv\cdot e$ and do the following. As long as there are elements $a_1$ of
+$A$ and $e_1$ of $E$ with $a_1\inv\cdot e_1=w$, remove such a pair. Let $A_w$ and $E_w$ be the remaining
+multisets. If $\frc{P\uplus A_w}{Q\uplus E_w}=w$, then $r\cdot s=w$.
+\item If this is not the case for any $w$, then $r\cdot s=\frc{P\uplus A}{Q\uplus E}$.
+\end{enumerate}
+
+\begin{theorem}[{\cite[Prop.~77, 78]{T}}]\label{thm:mul}
+The recursion ends, and $r\cdot s$ is a reduced tree fraction with the value $\val r\,\val s$.
+\end{theorem}
+
+\begin{proof}
+Let $\abs r$ be the number of all denominators and numerators of $r$ on all levels. In the products
+$c\cdot r\inv$, $b\cdot s$ and $a\inv\cdot e$ the sum of these numbers is smaller than $\abs r+\abs s$, because
+$\abs{r\inv}=\abs r$ and every element of a tree fraction has a smaller number. So the recursion ends, and by
+induction we may assume that these products are reduced and have the right values. Let $u=\val r$ and
+$v=\val s$.
+
+\emph{The fraction $\frc{P\uplus A}{Q\uplus E}$ has the value $uv$.} From $[\val A]\,u=[\val B]$,
+$[\val C]\,v=[\val E]$ and \eqref{eq:shift} we get
+\[
+  [\val Cu\inv\uplus\val A]\,uv=\val Cv\oplus[\val A]\,uv=\val Cv\oplus[\val B]\,v
+  =\val Cv\oplus(\val Bv\oplus v)=\val Bv\oplus[\val C]\,v=[\val Bv\uplus\val E].
+\]
+By Lemma~\ref{lem:cancel}\,(2) we can remove $\val Gu\inv$ from the denominators together with $\val Gv$ from the numerators. The
+rest are $\val P\uplus\val A$ and $\val Q\uplus\val E$.
+
+\emph{In this fraction only pairs $a\in A$, $e\in E$ can be removed.} By Lemma~\ref{lem:cancel}\,(3) we have to
+show that $\val x\,uv\neq\val y$ for all other pairs $x$, $y$ of a denominator and a numerator.
+\begin{itemize}
+\item For $x=c\cdot r\inv$ and $y=b\cdot s$ the equation $\val x\,uv=\val y$ says that $\val cv=\val bv$, so $c=b$ by
+Theorem~\ref{thm:unique}. But $B'$ and $C'$ have no common element.
+\item For $x=c\cdot r\inv$ and $y=e\in E$ it says that $\val cv=\val e$. Then $s$ would not be reduced.
+\item For $x=a\in A$ and $y=b\cdot s$ it says that $\val auv=\val bv$, so $\val au=\val b$. Then $r$ would not be
+reduced.
+\end{itemize}
+This remains true if elements of $A$ and $E$ are removed without changing the value.
+
+\emph{The result is correct in step \textup{(2)}.} The product $w$ is reduced. The removed pairs satisfy
+$\val{a_1}\,\val w=\val{e_1}$. So by Lemma~\ref{lem:cancel}\,(2) the value of $\frc{P\uplus A_w}{Q\uplus E_w}$ is
+$\val w$ if and only if the value of $\frc{P\uplus A}{Q\uplus E}$ is $\val w$, that is, if and only if
+$\val w=uv$. If the two tree fractions in step (2) are equal, this is the case.
+
+\emph{The result is correct in step \textup{(3)}.} The value is $uv$. Suppose that the fraction is not reduced.
+Then there are $a\in A$ and $e\in E$ with $\val a\,uv=\val e$. So $w=a\inv\cdot e$ has the value $uv$, and
+$\frc{P\uplus A_w}{Q\uplus E_w}$ has the value $uv$, too. This fraction is reduced: a pair $a_1,e_1$ that can be
+removed would satisfy $\val{a_1}\,uv=\val{e_1}$. Then $a_1\inv\cdot e_1$ and $w$ would have the same value and would be
+equal by Theorem~\ref{thm:unique}, but all such pairs have been removed. By Theorem~\ref{thm:unique} it
+follows that $\frc{P\uplus A_w}{Q\uplus E_w}=w$, and the algorithm would have stopped in step (2).
+\end{proof}
+
+The cancellation algorithm reduces first the elements and then the fraction itself. Let
+\[
+  \red(\frc AB)=\frc{\red(A)}{\emptyset}\cdot\frc{\emptyset}{\red(B)} .
+\]
+Both factors are reduced, because they have no numerators or no denominators.
+
+\begin{proof}[Proof of Theorem~\ref{I}]
+By Theorem~\ref{thm:mul} and by induction $\red(r)$ is reduced and has the same value as $r$. If $r$ and $s$
+have the same value, then so have $\red(r)$ and $\red(s)$, and these are equal by Theorem~\ref{thm:unique}.
+Every element of $\F$ is the value of a tree fraction, since the set of these values contains $1$ and is
+closed under products and inverses by Theorem~\ref{thm:mul}, and under $\oplus$ because of
+$r\oplus s=[rs\inv]\,s$.
+\end{proof}
+
+\begin{inlean}
+The coppice of Lemma~\ref{lem:marked} is \lean{Marked X} in \lean{Difference}; there all functions $X\to\Z$
+are allowed instead of the elements of $\Z^{(X)}$. The same file contains Proposition~\ref{prop:bracket}
+(\lean{FracTree.bracket\_injective}), Theorem~\ref{thm:cancellative} (\lean{FracTree.cancellative}, where
+$\F'$ is \lean{FracTree.Canc}) and Lemma~\ref{lem:cancel}\,(1) and~(2)
+(\lean{FracTree.bracket\_mul\_eq\_iff}, \lean{FracTree.bracket\_add\_mul\_eq\_iff}).
+
+In \lean{TreeFraction} the set $\F^*$ is defined as a quotient: \lean{FracList} is the type of lists of
+numerators and denominators, and in \lean{TreeFrac} two lists are identified if they differ only by the order, on
+each level. The tree fraction $\frc AB$ is \lean{TreeFrac.mk A B}, and a tree fraction \lean{r} has the
+multisets \lean{r.den} and \lean{r.num} and the value \lean{r.val}. The rest is in \lean{Reduction}.
+Reduced tree fractions are defined by
+\begin{leancode}
+inductive IsReduced : TreeFrac → Prop
+  | intro (r : TreeFrac)
+      (den : ∀ a ∈ r.den, IsReduced a) (num : ∀ b ∈ r.num, IsReduced b)
+      (top : ∀ a b A B, r = mk (a ::ₘ A) (b ::ₘ B) → val (mk A B) ≠ val r) :
+      IsReduced r
+\end{leancode}
+where \lean{a ::ₘ A} is $A\uplus\{a\}$. Lemma~\ref{lem:cancel}\,(3) is \lean{val\_mk\_eq\_val\_mk\_cons\_iff}, and
+Theorem~\ref{thm:unique} is \lean{IsReduced.eq\_of\_val\_eq}. The programs are in
+\lean{Algorithm/TreeFraction}: \lean{FracList.mul} is the multiplication and \lean{FracList.reduce} the
+cancellation algorithm. Theorem~\ref{thm:mul} is \lean{FracList.mulAux\_spec}. The essential part of
+Theorem~\ref{I} is
+\begin{leancode}
+theorem val_eq_val_iff (r s : TreeFrac) : val r = val s ↔ reduce r = reduce s
+\end{leancode}
+The bijection between $\F$ and the reduced tree fractions is \lean{FracTree.equivReduced}.
 \end{inlean}
 
 \section{Exponentials of power series}\label{sec:ax}
@@ -1410,6 +1648,87 @@ in \lean{OrderAtInfinity}, where \lean{LtAtInfty} is the relation $<_\infty$. Th
 is false is \lean{Conjecture2} in \lean{PolynomialFunctions}, and \lean{not\_conjecture2} is its negation.
 \end{inlean}
 
+\section{Algorithms}\label{sec:algorithms}
+
+We prove Theorem~\ref{J}. An element of $\F$ is given by a term in $1$, $\oplus$, $\cdot$ and $\inv$, or by the
+corresponding word (see the proof of Theorem~\ref{thm:criterion}).
+
+\subsection{Equality}
+By Theorem~\ref{I} the equality in $\F$ can be decided by comparing reduced tree fractions. Another algorithm
+works with words. It is the proof of Theorem~\ref{thm:criterion}, used as a recursion. We use the notation of
+that proof. For a negative letter $l_i$ and a positive letter $l_j$ of a word $w=l_1\cdots l_k$ let
+\[
+  w_{ij}=x_i\inv x_j\,l_{j+1}\cdots l_{i-1}\quad(j<i),\qquad
+  w_{ij}=x_i\inv x_j\,l_{j+1}\cdots l_k\,l_1\cdots l_{i-1}\quad(i<j).
+\]
+These words have a smaller size than $w$.
+
+\begin{theorem}\label{thm:words}
+A word $w$ has the value $1$ in $\F$ if and only if there is a bijection $i\mapsto i'$ from the negative to the
+positive letters of $w$ such that all words $w_{ii'}$ have the value $1$.
+\end{theorem}
+
+\begin{proof}
+As in the proof of Theorem~\ref{thm:criterion}, $w_{ij}=1$ means that $a_i=b_j$ if $j<i$, and $a_i=b_jc$ if
+$i<j$. If there is a bijection as in the theorem, then the claim in that proof is true, and its last part shows
+that $c=1$. Conversely, let $c=1$. Then $[N]=[P]$ by \eqref{eq:NP}, so $N=P$ by Proposition~\ref{prop:bracket}.
+Hence there is a bijection with $a_i=b_{i'}$ for all $i$.
+\end{proof}
+
+The search for the bijection does not need backtracking. If $w=1$, then the condition $w_{ij}=1$ is the
+equation $a_i=b_j$, so each negative letter can be matched with the first free positive letter that is
+possible. If $w\ne1$, there is no bijection at all.
+
+\subsection{The order at \texorpdfstring{$1$}{1}}
+For $r\ne s$ the first coefficient of $\sigma(r)-\sigma(s)$ that does not vanish decides whether $r<_1s$ (see
+Section~\ref{sec:order}). The coefficients are rational numbers, and any number of them can be computed: for
+sums and products this is clear, and for $r=[x]\inv s$ the series $q=\sigma(r)$ is the solution of
+$q\,e^{\sigma(x)\circ q}=\sigma(s)$, whose coefficients are obtained one after the other. So the algorithm first
+decides whether $r=s$. If this is not the case, it computes more and more coefficients until a difference
+appears. This ends because $\sigma$ is injective (Theorem~\ref{thm:sigma}). The proof does not give a bound for
+the number of coefficients.
+
+\subsection{The order at infinity for trees without inverses}
+A tree that can be written without inverses can also be written without products, by the right-distributive
+law. So it is $1$ or a bracket $[a_1,\dots,a_k]$ of smaller trees of this kind. We compare two such trees
+$a=[A]$ and $b=[B]$ recursively. Let $a\prec b$ if $A\ne B$ and the greatest element of the symmetric
+difference of $A$ and $B$ belongs to $B$. This is the order $<_M$ of \cite[Def.~17]{T}. For the computation one
+sorts $A$ and $B$ in descending order and compares the lists lexicographically.
+
+\begin{theorem}\label{thm:negligible}
+If $a\prec b$, then $K\,\hat a(y)\le\hat b(y)$ for every $K$ and all sufficiently large $y$. In particular
+$a<_\infty b$.
+\end{theorem}
+
+\begin{proof}
+Compare \cite[Prop.~34]{T}. We write $\hat a$ for the function of the tree $a$ in the logarithmic coordinate
+\eqref{eq:logcoord}. Then $\hat a(y)=y\exp(\sum_i\hat a_i(y))\ge y$. We use induction on the size of the terms.
+Let $A'=A\setminus B=\{c_1,\dots,c_n\}$ and $B'=B\setminus A$. The common factors cancel, so
+\[
+  \frac{\hat b(y)}{\hat a(y)}=\exp\Bigl(\sum_{d\in B'}\hat d(y)-\sum_{i=1}^n\hat c_i(y)\Bigr).
+\]
+Let $d$ be the greatest element of $B'$. Then $c_i\prec d$ for all $i$, so $(n+1)\,\hat c_i(y)\le\hat d(y)$ for
+large $y$ by the induction hypothesis. The exponent is therefore at least
+$\hat d(y)-\frac n{n+1}\hat d(y)\ge\frac y{n+1}$, and the quotient tends to infinity.
+\end{proof}
+
+Since $\prec$ is a linear order, it is the same as $<_\infty$ on these trees. For trees with inverses see
+Section~\ref{sec:questions}.
+
+\begin{inlean}
+The programs are in the folder \lean{Algorithm}. They do not use Mathlib and are compiled to the program
+\lean{arborder}, whose use is described in the file \lean{README.md}. The algorithm of
+Theorem~\ref{thm:words} is \lean{Word.isOne}. It also cancels neighbouring inverse letters and rejects words
+whose first coefficients are not those of $1$. In \lean{DecideEq} its correctness is \lean{Word.isOne\_iff},
+which contains both directions of Theorem~\ref{thm:words}, and the result is the instance
+\lean{FracTree.instDecidableEq}. In \lean{DecideAtOne} the coefficients are \lean{Word.series}, and the
+comparison is \lean{Word.cmpAtOne} with the theorem \lean{Word.cmpAtOne\_spec}. In \lean{DecideAtInfinity} the
+trees without inverses are the terms of the type \lean{AddTree}, Theorem~\ref{thm:negligible} is
+\lean{AddTree.negl\_of\_cmp}, and the correctness of the comparison \lean{AddTree.cmpAtInfty} is
+\lean{AddTree.cmpAtInfty\_spec}. The formal proof of Theorem~\ref{thm:negligible} works with the sorted lists
+instead of the difference of the multisets.
+\end{inlean}
+
 \section{Open questions}\label{sec:questions}
 
 \begin{enumerate}
@@ -1447,6 +1766,13 @@ irreducible polynomial?
 Wilkie \cite{W} that the real exponential field is o-minimal, which says much more than Theorem~\ref{thm:khovanskii}: every subset
 of $\R$ that is definable with $+$, $\cdot$, $<$ and $\exp$, also with quantifiers, is a finite union of
 points and intervals. We do not need this, and it is \emph{not} formalised.
+
+\item \emph{Deciding the order at infinity.} Is $<_\infty$ decidable on all of $\F$? If Schanuel's conjecture is
+true, then the first-order theory of the real exponential field is decidable \cite{MW}, and $r<_\infty s$ can
+be expressed in it. But this conjecture is not proved, and we do not know an algorithm without it.
+With inverses a smaller tree is not always negligible as in Theorem~\ref{thm:negligible}. For example
+$u=[2]\inv[2,2]$ is greater than $1$, but $\hat u(y)-y$ tends to $\ln2$. Further comparisons then depend on
+relations between such constants.
 \end{enumerate}
 
 \clearpage
@@ -1455,15 +1781,29 @@ points and intervals. We do not need this, and it is \emph{not} formalised.
 Table~\ref{tab:lean} lists the formal counterparts of the main statements and the files in which they
 are found.
 
-\begin{table}[H]
-\centering\small
-\caption{Formal counterparts of the main statements.}\label{tab:lean}
-\medskip
-\begin{tabularx}{\textwidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+{\small
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{.20\textwidth}>{\raggedright\arraybackslash}p{.47\textwidth}>{\raggedright\arraybackslash}p{.25\textwidth}@{}}
+\caption{Formal counterparts of the main statements.}\label{tab:lean}\\
 \toprule
 Statement & Lean name & File \\
 \midrule
+\endfirsthead
+\toprule
+Statement & Lean name & File \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
 Theorem~\ref{thm:criterion} & \lean{FracTree.injective\_of\_bracket} & \lean{Loop} \\
+Lemma~\ref{lem:marked} & \lean{Marked} (instances) & \lean{Difference} \\
+Proposition~\ref{prop:bracket} & \lean{FracTree.bracket\_injective} & \lean{Difference} \\
+Theorem~\ref{thm:cancellative} & \lean{FracTree.cancellative} & \lean{Difference} \\
+Lemma~\ref{lem:cancel} & \lean{FracTree.bracket\_mul\_eq\_iff}, \lean{FracTree.bracket\_add\_mul\_eq\_iff},
+  \lean{TreeFrac.val\_mk\_eq\_val\_mk\_cons\_iff} & \lean{Difference}, \lean{Reduction} \\
+Theorem~\ref{thm:unique} & \lean{TreeFrac.IsReduced.eq\_of\_val\_eq} & \lean{Reduction} \\
+Theorem~\ref{thm:mul} & \lean{FracList.mulAux\_spec} & \lean{Reduction} \\
+Theorem~\ref{I} & \lean{TreeFrac.val\_eq\_val\_iff}, \lean{TreeFrac.isReduced\_reduce},
+  \lean{TreeFrac.val\_reduce}, \lean{FracTree.equivReduced} & \lean{Reduction} \\
 Theorem~\ref{thm:exp} & \lean{linearIndependent\_expS}, \lean{algebraicIndependent\_of\_exp}
   & \lean{ExpIndependence}, \lean{Ax} \\
 Theorem~\ref{thm:sigma} & \lean{FracTree.injective\_formal} & \lean{ClosedSet} \\
@@ -1500,9 +1840,11 @@ Theorem~\ref{G} & \lean{MulPow.eq\_or\_finite}, \lean{conjecture3}, \lean{conjec
 Proposition~\ref{prop:orders} & \lean{FracTree.ltAtInfty\_ne\_ltAtOne} & \lean{OrderAtInfinity} \\
 Theorem~\ref{H} & \lean{AddMul.eq\_or\_finite}, \lean{AddMul.finite\_fixed\_points},
   \lean{not\_conjecture2} & \lean{PolynomialFunctions} \\
-\bottomrule
-\end{tabularx}
-\end{table}
+Theorem~\ref{thm:words} & \lean{Word.isOne\_iff} & \lean{DecideEq} \\
+Theorem~\ref{thm:negligible} & \lean{AddTree.negl\_of\_cmp} & \lean{DecideAtInfinity} \\
+Theorem~\ref{J} & \lean{FracTree.instDecidableEq}, \lean{Word.cmpAtOne\_spec},
+  \lean{AddTree.cmpAtInfty\_spec} & \lean{DecideEq}, \lean{DecideAtOne}, \lean{DecideAtInfinity} \\
+\end{longtable}}
 
 \begin{thebibliography}{9}\small
 
@@ -1510,6 +1852,9 @@ Theorem~\ref{H} & \lean{AddMul.eq\_or\_finite}, \lean{AddMul.finite\_fixed\_poin
 
 \bibitem{K} A.~G.~Khovanski\u\i, \emph{Fewnomials}, Translations of Mathematical Monographs
 \textbf{88}, American Mathematical Society, 1991.
+
+\bibitem{MW} A.~Macintyre and A.~J.~Wilkie, \emph{On the decidability of the real exponential field}, in:
+P.~Odifreddi (ed.), Kreiseliana: About and Around Georg Kreisel, A~K~Peters, 1996, 441--467.
 
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the
 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020,
