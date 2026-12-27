@@ -224,6 +224,23 @@ theorem exists_supply {s t : Multiset (ℕ × X)} (c : X)
         · rw [map_filter_cons, ite_eq_right hm]
           exact (h2 m).trans (Multiset.le_cons_self _ _)
 
+/-- If the negative and the positive letters of `w` match, up to a factor `w` for the pairs whose
+negative letter is on the left, then `w = 1`. -/
+theorem ev_eq_one_of_rel (w : Word)
+    (hrel' : Multiset.Rel (fun a b : ℕ × X => (a.1 < b.1 ∧ a.2 = b.2) ∨ a.2 = b.2 * ev X w)
+      (neg X w) (pos X w)) : ev X w = 1 := by
+  set c := ev X w with hc
+  obtain ⟨Z, hZ1, hZ2⟩ := exists_supply c hrel'
+  obtain ⟨ν, hν1, hν2⟩ := shift_ev_of_supply w _ hZ2
+  have hνZ : ν = Z := by
+    rw [← hZ1, add_comm] at hν1
+    exact add_left_cancel hν1
+  rw [hνZ, ← hc] at hν2
+  have : bracket Z * c = shift (Z.map (· * c)) c := by
+    rw [bracket, shift_mul, one_mul]
+  rw [← this] at hν2
+  exact mul_eq_left.mp hν2
+
 /-- The induction step: a word in the kernel of `π` is trivial if all smaller ones are. -/
 theorem ev_eq_one_of_smaller (π : FracTree →ᶜ Y)
     (hπ : ∀ α β : Multiset FracTree, bracket (α.map π) = bracket (β.map π) → α.map π = β.map π)
@@ -270,16 +287,7 @@ theorem ev_eq_one_of_smaller (π : FracTree →ᶜ Y)
       simp only [ev_append, ev_inv, inv_mul_eq_one] at key
       rw [key, hc, h1, ev_append]
       group
-  obtain ⟨Z, hZ1, hZ2⟩ := exists_supply c hrel'
-  obtain ⟨ν, hν1, hν2⟩ := shift_ev_of_supply w _ hZ2
-  have hνZ : ν = Z := by
-    rw [← hZ1, add_comm] at hν1
-    exact add_left_cancel hν1
-  rw [hνZ, ← hc] at hν2
-  have : bracket Z * c = shift (Z.map (· * c)) c := by
-    rw [bracket, shift_mul, one_mul]
-  rw [← this] at hν2
-  exact mul_eq_left.mp hν2
+  exact ev_eq_one_of_rel w hrel'
 
 end Word
 

@@ -1,0 +1,122 @@
+module
+
+import ArborescentNumbers.Algorithm.Infinity
+
+/-!
+# The program `arborder`
+
+    lake exe arborder '[1,1]~' '[1]~'      compares two fractional trees at 1 and at infinity
+    lake exe arborder < pairs.txt          the same for the lines `f ; g` of a file
+
+Syntax: `1`, `2` (which is `1 + 1`), `f + g`, `f * g`, the inverse `f~`, the bracket
+`[f, g] = f + (g + 1)`, and parentheses.  `+` is not associative, so `f + g + h` is refused.
+
+Every answer for the equality, for the order at 1 and for the order at infinity is proved to be correct
+(`Word.isOne_iff`, `Word.compareAtOne?_spec`, `Word.compareAtInfty?_spec`); this does not cover the parser
+and the output in this file.  The answer `undecided` means that no proof was found.
+-/
+
+open Arborescent
+
+/-- A parser for terms with explicit remaining input. -/
+abbrev P := StateT (List Char) (Except String)
+
+partial def P.skip : P Unit := do
+  if let ' ' :: cs ← get then set cs; skip
+
+def P.peek : P (Option Char) := do P.skip; return (← get).head?
+
+def P.eat (c : Char) : P Unit := do
+  if (← P.peek) == some c then modify List.tail else throw s!"expected '{c}' at '{String.ofList (← get)}'"
+
+mutual
+partial def P.sum : P CTerm := do
+  let x ← P.prod
+  if (← P.peek) == some '+' then
+    P.eat '+'
+    let y ← P.prod
+    if (← P.peek) == some '+' then throw "+ is not associative, please use parentheses"
+    return .add x y
+  return x
+
+partial def P.prod : P CTerm := do
+  let mut x ← P.factor
+  while (← P.peek) == some '*' do
+    P.eat '*'
+    x := .mul x (← P.factor)
+  return x
+
+partial def P.factor : P CTerm := do
+  let mut x ← P.atom
+  repeat
+    match ← P.peek with
+    | some '~' => P.eat '~'; x := .inv x
+    | some '[' => x := .mul x (← P.atom)
+    | _ => break
+  return x
+
+partial def P.atom : P CTerm := do
+  match ← P.peek with
+  | some '1' => P.eat '1'; return .one
+  | some '2' => P.eat '2'; return .add .one .one
+  | some '(' => P.eat '('; let x ← P.sum; P.eat ')'; return x
+  | some '[' =>
+    P.eat '['
+    let mut xs := [← P.sum]
+    while (← P.peek) == some ',' do
+      P.eat ','
+      xs := (← P.sum) :: xs
+    P.eat ']'
+    return xs.foldl (fun r x => .add x r) .one
+  | _ => throw s!"unexpected input at '{String.ofList (← get)}'"
+end
+
+def parse (s : String) : Except String CTerm := do
+  let (t, rest) ← P.sum.run s.toList
+  let rest := rest.dropWhile (· == ' ')
+  if rest.isEmpty then return t else throw s!"unexpected input at '{String.ofList rest}'"
+
+def showOrder : Option Ordering → String
+  | some .lt => "<"
+  | some .eq => "="
+  | some .gt => ">"
+  | none => "undecided"
+
+/-- The search depth, and the exponent of the number of coefficients. -/
+def depth : Nat := 6
+
+def orders (f g : CTerm) : Option Ordering × Option Ordering :=
+  let u := f.toWord.red
+  let v := g.toWord.red
+  (u.compareAtOne? 10 v,
+    match f.toAddTree?, g.toAddTree? with
+    | some a, some b => some (a.cmpAtInfty b)
+    | _, _ => u.compareAtInfty? depth v)
+
+public def main (args : List String) : IO UInt32 := do
+  match args with
+  | [f, g] =>
+    match parse f, parse g with
+    | .ok x, .ok y =>
+      let (a, b) := orders x y
+      IO.println s!"at 1:        {f} {showOrder a} {g}"
+      IO.println s!"at infinity: {f} {showOrder b} {g}"
+      return 0
+    | .error e, _ | _, .error e => IO.eprintln e; return 1
+  | [] =>
+    let stdin ← IO.getStdin
+    let mut line ← stdin.getLine
+    while line != "" do
+      match (line.trimAscii.toString.splitOn ";") with
+      | [f, g] =>
+        match parse f, parse g with
+        | .ok x, .ok y =>
+          let t0 ← IO.monoMsNow
+          let (a, b) := orders x y
+          IO.println s!"{f.trimAscii} ; {g.trimAscii} ; {showOrder a} ; {showOrder b} ; {(← IO.monoMsNow) - t0} ms"
+          (← IO.getStdout).flush
+        | .error e, _ | _, .error e => IO.eprintln e; return 1
+      | _ => pure ()
+      line ← stdin.getLine
+    return 0
+  | _ => IO.eprintln "usage: arborder f g   or   arborder < pairs.txt"; return 1

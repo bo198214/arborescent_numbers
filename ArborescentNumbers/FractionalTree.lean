@@ -1,5 +1,6 @@
 module
 
+public import ArborescentNumbers.Algorithm.Word
 public import ArborescentNumbers.Coppice
 
 /-!
@@ -14,13 +15,6 @@ signature `(1, x ⊕ y, x y, x∼)` by the smallest congruence satisfying the de
 @[expose] public section
 
 namespace Arborescent
-
-/-- Closed terms in the signature `(1, x ⊕ y, x y, x∼)` of coppices. -/
-inductive CTerm : Type
-  | one : CTerm
-  | add : CTerm → CTerm → CTerm
-  | mul : CTerm → CTerm → CTerm
-  | inv : CTerm → CTerm
 
 namespace CTerm
 

@@ -60,37 +60,10 @@ theorem CoppiceHom.map_shift {X Y : Type*} [LcCoppice X] [LcCoppice Y] (f : X �
   | empty => simp
   | cons a m ih => simp [f.map_add, ih]
 
-/-- Words in the letters `[x]` (sign `true`) and `[x]∼` (sign `false`), `x` again a word. -/
-inductive Word : Type
-  | nil : Word
-  | cons (sign : Bool) (x : Word) (w : Word) : Word
-
 namespace Word
-
-/-- The total number of letters, including those inside letters. -/
-def size : Word → ℕ
-  | nil => 0
-  | cons _ x w => 1 + size x + size w
-
-/-- The number of outer letters. -/
-def len : Word → ℕ
-  | nil => 0
-  | cons _ _ w => len w + 1
-
-/-- Concatenation. -/
-def append : Word → Word → Word
-  | nil, v => v
-  | cons s x w, v => cons s x (append w v)
-
-instance : Append Word := ⟨append⟩
 
 @[simp] theorem nil_append (v : Word) : nil ++ v = v := rfl
 @[simp] theorem cons_append (s : Bool) (x w v : Word) : cons s x w ++ v = cons s x (w ++ v) := rfl
-
-/-- The formal inverse of a word. -/
-def inv : Word → Word
-  | nil => nil
-  | cons s x w => inv w ++ cons (!s) x nil
 
 @[simp] theorem size_append (u v : Word) : size (u ++ v) = size u + size v := by
   induction u with

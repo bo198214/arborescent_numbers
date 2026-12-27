@@ -34,3 +34,9 @@ public import ArborescentNumbers.Khovanskii
 public import ArborescentNumbers.TameFunctions
 public import ArborescentNumbers.OrderAtInfinity
 public import ArborescentNumbers.PolynomialFunctions
+public import ArborescentNumbers.Algorithm.Word
+public import ArborescentNumbers.Algorithm.Infinity
+public import ArborescentNumbers.DecideEq
+public import ArborescentNumbers.DecideAtOne
+public import ArborescentNumbers.DecideAtInfinity
+public import ArborescentNumbers.CertAtInfinity

@@ -14,3 +14,7 @@ rev = "v4.37.1"
 
 [[lean_lib]]
 name = "ArborescentNumbers"
+
+[[lean_exe]]
+name = "arborder"
+root = "Arborder"

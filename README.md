@@ -28,7 +28,10 @@ continuous **third operation** (Definition 45), the real power `a ↑ x = x ^ |a
 operations after that. The second one consists of functions and has nontrivial operations of every
 level.
 
-The mathematical arguments are written out in
+There are also **proved algorithms** that decide the equality in `F` and compare fractional trees at `1`
+and at infinity; see [Algorithms](#algorithms).
+
+The mathematical arguments, except those for the algorithms, are written out in
 [*Fractional trees in Lean: An explanation of the formal proofs*](paper/fractional-trees.pdf)
 ([LaTeX source](paper/fractional-trees.tex)). It can be read without knowledge of Lean and says
 where the main steps are found in the files.
@@ -48,6 +51,10 @@ theorem Arborescent.conjecture3                   -- MulPow f → f ≠ id → {
 theorem Arborescent.conjecture17                  -- f ≠ 1 → {x | f x = x}.Finite, f in P°_I
 theorem Arborescent.conjecture15                  -- the order at infinity is a linear coppice order
 theorem Arborescent.not_conjecture2 : ¬ Conjecture2
+instance Arborescent.FracTree.instDecidableEq : DecidableEq FracTree
+theorem Arborescent.Word.cmpAtOne_spec            -- decides the order at 1 on F
+theorem Arborescent.AddTree.cmpAtInfty_spec       -- decides the order at infinity without inverses
+theorem Arborescent.Word.compareAtInfty?_spec     -- every answer at infinity on F is correct
 ```
 
 The proofs have no `sorry` and use only the standard axioms of Lean (`propext`, `Classical.choice`,
@@ -157,6 +164,47 @@ are richer higher operations is open.
 Wilkie's theorem (the real exponential field is o-minimal) is stronger than Khovanskii's theorem. It is not
 needed and not formalised.
 
+## Algorithms
+
+| Question | Trees | Result |
+|---|---|---|
+| equality | all of `F` | decidable |
+| order at `1` | all of `F` | decidable |
+| order at infinity | trees without inverses | decidable |
+| order at infinity | all of `F` | every answer is proved to be correct, but the answer may be missing |
+
+- **Equality.** A word in the letters `[x]` and `[x]∼` has the value `1` if and only if its negative and
+  positive letters can be matched such that a shorter word belonging to each pair has the value `1`. This
+  is step 4 of the proof of Conjecture 16, used as a recursion.
+- **Order at 1.** Different trees have different series with rational coefficients, and the first
+  difference decides.
+- **Order at infinity without inverses.** The greatest element of the difference of the multisets decides,
+  as in Definition 17 of the thesis, because every smaller tree is negligible.
+- **Order at infinity on `F`.** A search program looks for a proof in a system of a few rules, and a
+  checker, which is proved to be sound, accepts or rejects it. One of the rules needs Khovanskii's theorem:
+  a difference of two sums of such functions tends to `∞` or is bounded above.
+
+It is open whether the order at infinity is decidable on all of `F` without Schanuel's conjecture. For the
+7750 pairs of the 125 smallest trees the program finds a proof for 7645 pairs.
+
+The programs in `ArborescentNumbers/Algorithm` do not import Mathlib and can be compiled (the parser and the
+output in `Arborder.lean` are not verified):
+
+```bash
+lake exe arborder '[[1]~]~' '[[1]]~[1]'
+```
+
+It prints `<` at `1` and `>` at infinity. The syntax is `1`, `2`, `f + g`, `f * g`, `f~` for the inverse and
+`[f, g]` for `f + (g + 1)`.
+
+`python/arborder.py` is a faster program in Python, which is not verified. It needs `mpmath` and `sympy`. At
+infinity it uses the same rules and also expansions in transseries, and it decides 7742 of the 7750 pairs. Both
+programs agree wherever both give an answer.
+
+```bash
+python3 python/arborder.py '[[1]~]~' '[[1]]~[1]'
+```
+
 ## Files
 
 | File | Thesis | Content |
@@ -185,6 +233,11 @@ needed and not formalised.
 | `TameFunctions.lean` | | functions as solutions of systems, two functions agree at finitely many points |
 | `OrderAtInfinity.lean` | Def. 18, Conj. 3, 15, 17 | `conjecture3`, `conjecture15`, `conjecture17` |
 | `PolynomialFunctions.lean` | Conj. 2 | `not_conjecture2`, finitely many fixed points |
+| `Algorithm/Word.lean`, `Algorithm/Infinity.lean` | | the programs, without proofs and without Mathlib |
+| `DecideEq.lean` | Section 5.3.1 | equality in `F` is decidable |
+| `DecideAtOne.lean` | Def. 44 | the order at `1` is decidable |
+| `DecideAtInfinity.lean` | Def. 17, Prop. 34 | the order at infinity is decidable for trees without inverses |
+| `CertAtInfinity.lean` | Def. 18 | the checker for proofs at infinity is sound |
 
 Notation: the thesis' `x ⊕ y` is `x + y` and `x∼` is `x⁻¹`. In `P°_I`, `(f + g)(x) = g(x) ^ f(x)` and
 `f * g` is the composition `f ∘ g`.
