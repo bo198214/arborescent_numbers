@@ -1712,8 +1712,7 @@ large $y$ by the induction hypothesis. The exponent is therefore at least
 $\hat d(y)-\frac n{n+1}\hat d(y)\ge\frac y{n+1}$, and the quotient tends to infinity.
 \end{proof}
 
-Since $\prec$ is a linear order, it is the same as $<_\infty$ on these trees. For trees with inverses see
-Section~\ref{sec:questions}.
+Since $\prec$ is a linear order, it is the same as $<_\infty$ on these trees.
 
 \begin{inlean}
 The programs are in the folder \lean{Algorithm}. They do not use Mathlib and are compiled to the program
@@ -1728,6 +1727,46 @@ trees without inverses are the terms of the type \lean{AddTree}, Theorem~\ref{th
 \lean{AddTree.cmpAtInfty\_spec}. The formal proof of Theorem~\ref{thm:negligible} works with the sorted lists
 instead of the difference of the multisets.
 \end{inlean}
+
+\subsection{The order at infinity for all trees}\label{sec:bound}
+Let $r,s\in\F$ with $r\ne s$. By Theorem~\ref{G} the functions $\hat r$ and $\hat s$ have only finitely many
+common values. So there is a number $N$ such that $\hat r(y)\ne\hat s(y)$ for all $y\ge N$. We call such an $N$ a
+\emph{bound} for $r$ and $s$. By continuity, $r<_\infty s$ if and only if $\hat r(N)<\hat s(N)$.
+
+\begin{theorem}\label{thm:bound}
+\begin{enumerate}
+\item If a bound can be computed for all $r\ne s$ in $\F$, then $<_\infty$ is decidable.
+\item There is an algorithm that searches for given $r\ne s$ in $\F$ a bound $N\in\N$ and the answer to the question
+whether $r<_\infty s$. If it stops, then the result is correct. If Schanuel's conjecture is true for real numbers,
+then it always stops.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) The equality $r=s$ is decidable. If $r\ne s$, we compute a bound $N$ and enclose the numbers $\hat r(N)$ and
+$\hat s(N)$ in smaller and smaller intervals; inverse functions are computed by bisection. The two numbers are
+different, so the intervals are disjoint after finitely many steps.
+
+(2) The functions $\hat r$ and $\hat s$ are definable with $+$, $\cdot$, $<$ and $\exp$. For $N\in\N$ let $\alpha_N$ be
+the sentence $\forall y\ge N\;\hat r(y)<\hat s(y)$ and $\beta_N$ the sentence $\forall y\ge N\;\hat s(y)<\hat r(y)$. Let
+$T$ be the following theory: the axioms of ordered fields, the axioms $\exp'=\exp$ and $\exp(0)=1$, and for every
+formula the axiom that the set defined by it has a least upper bound if it is nonempty and bounded. These axioms can be
+enumerated. The algorithm enumerates all proofs from $T$ until it finds a proof of one of the sentences $\alpha_N$,
+$\beta_N$. All axioms are true in $\R$, hence so is the sentence that was found. This does not depend on Schanuel's
+conjecture. If the conjecture is true for real numbers, then $T$ is complete \cite[Thm.~14.4]{BG}, so every sentence that
+is true in $\R$ has a proof. One of the sentences $\alpha_N$, $\beta_N$ is true, so the algorithm stops.
+\end{proof}
+
+Schanuel's conjecture says that the field $\Q(z_1,\dots,z_n,e^{z_1},\dots,e^{z_n})$ has the transcendence degree at least
+$n$ if $z_1,\dots,z_n$ are linearly independent over $\Q$. That the theory of the real numbers with $\exp$ is decidable
+under this assumption is a theorem of Macintyre and Wilkie \cite{MW}. In December 2026 OpenAI published a proof of the
+conjecture that is formalised in Lean; the formal proof was checked independently \cite{S}. With this proof
+Theorem~\ref{thm:bound} says that $<_\infty$ is decidable on $\F$.
+
+Constants are the reason why the conjecture is used here. A sum $D$ of functions $\pm\hat a$ can tend to a constant. For example
+$u=[2]\inv[2,2]$ is greater than $1$, but $\hat u(y)-y$ tends to $\ln2$. If $D(y)=c-\frac ky+\cdots$ with $c,k>0$, then $D$ has a
+zero near $k/c$ when $c$ is small. So a bound must contain a lower bound for $c$, and one has to know whether $c=0$.
+Khovanski\u\i's theorem only gives a bound for the number of the zeros. Theorem~\ref{thm:bound} is \emph{not} formalised.
 
 \section{Open questions}\label{sec:questions}
 
@@ -1767,12 +1806,8 @@ Wilkie \cite{W} that the real exponential field is o-minimal, which says much mo
 of $\R$ that is definable with $+$, $\cdot$, $<$ and $\exp$, also with quantifiers, is a finite union of
 points and intervals. We do not need this, and it is \emph{not} formalised.
 
-\item \emph{Deciding the order at infinity.} Is $<_\infty$ decidable on all of $\F$? If Schanuel's conjecture is
-true, then the first-order theory of the real exponential field is decidable \cite{MW}, and $r<_\infty s$ can
-be expressed in it. But this conjecture is not proved, and we do not know an algorithm without it.
-With inverses a smaller tree is not always negligible as in Theorem~\ref{thm:negligible}. For example
-$u=[2]\inv[2,2]$ is greater than $1$, but $\hat u(y)-y$ tends to $\ln2$. Further comparisons then depend on
-relations between such constants.
+\item \emph{A practical algorithm for the order at infinity.} The algorithm of Theorem~\ref{thm:bound}(2) enumerates
+proofs and is not practical. Is there a practical one?
 \end{enumerate}
 
 \clearpage
@@ -1850,6 +1885,9 @@ Theorem~\ref{J} & \lean{FracTree.instDecidableEq}, \lean{Word.cmpAtOne\_spec},
 
 \bibitem{Ax} J.~Ax, \emph{On Schanuel's conjectures}, Ann. of Math. (2) \textbf{93} (1971), 252--268.
 
+\bibitem{BG} A.~Berarducci and F.~Gallinaro, \emph{On the elementary theory of the real exponential field},
+preprint, 2026, arXiv:2603.08365.
+
 \bibitem{K} A.~G.~Khovanski\u\i, \emph{Fewnomials}, Translations of Mathematical Monographs
 \textbf{88}, American Mathematical Society, 1991.
 
@@ -1863,6 +1901,9 @@ P.~Odifreddi (ed.), Kreiseliana: About and Around Georg Kreisel, A~K~Peters, 199
 \bibitem{Lean4} L.~de Moura and S.~Ullrich, \emph{The Lean 4 theorem prover and programming language},
 in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021,
 625--635.
+
+\bibitem{S} A.~V.~Sutherland, \emph{Verification files for Lean proofs of Schanuel's conjecture and related results},
+2026, \texttt{https://math.mit.edu/\~{}drew/schanuel/}.
 
 \bibitem{T} H.~Trappmann, \emph{Arborescent Numbers: Higher Arithmetic Operations and Division Trees},
 Dissertation, Universit\"at Potsdam, 2007, urn:nbn:de:kobv:517-opus-15247.
