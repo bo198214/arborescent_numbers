@@ -37,6 +37,23 @@ theorem val_mul (r s : AddTree) : val (mul r s) = val r * val s := by
   | one => simp [mul, val]
   | add r r' h h' => simp [mul, val, h, h', add_mul]
 
+/-- The translation of terms is correct. -/
+theorem val_of_toAddTree? {t : CTerm} {a : AddTree} (h : t.toAddTree? = some a) :
+    val a = CTerm.eval FracTree t := by
+  induction t generalizing a with
+  | one => obtain rfl := Option.some.inj h; rfl
+  | add r s hr hs =>
+    obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain rfl := Option.some.inj h
+    rw [val, CTerm.eval, hr hx, hs hy]
+  | mul r s hr hs =>
+    obtain ⟨x, hx, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain ⟨y, hy, h⟩ := Option.bind_eq_some_iff.mp h
+    obtain rfl := Option.some.inj h
+    rw [val_mul, CTerm.eval, hr hx, hs hy]
+  | inv r _ => exact absurd h (by simp [CTerm.toAddTree?])
+
 theorem cmp_swap (a b : AddTree) : (cmp a b).swap = cmp b a := by
   induction a generalizing b with
   | one => cases b <;> rfl

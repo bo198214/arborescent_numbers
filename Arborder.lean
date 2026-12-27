@@ -1,19 +1,23 @@
 module
 
-import ArborescentNumbers.Algorithm.Infinity
+import ArborescentNumbers.Algorithm.Word
 
 /-!
 # The program `arborder`
 
-    lake exe arborder '[1,1]~' '[1]~'      compares two fractional trees at 1 and at infinity
+    lake exe arborder '1+2' '2+1'          compares two fractional trees at 1 and at infinity
     lake exe arborder < pairs.txt          the same for the lines `f ; g` of a file
 
 Syntax: `1`, `2` (which is `1 + 1`), `f + g`, `f * g`, the inverse `f~`, the bracket
 `[f, g] = f + (g + 1)`, and parentheses.  `+` is not associative, so `f + g + h` is refused.
 
+The order at infinity is only computed for trees without inverses; for other trees, unless they are
+equal, the program says that it does not compare them.
+
 Every answer for the equality, for the order at 1 and for the order at infinity is proved to be correct
-(`Word.isOne_iff`, `Word.compareAtOne?_spec`, `Word.compareAtInfty?_spec`); this does not cover the parser
-and the output in this file.  The answer `undecided` means that no proof was found.
+(`Word.isOne_iff`, `Word.compareAtOne?_spec`, `AddTree.cmpAtInfty_spec`); this does not cover the parser
+and the output in this file.  The order at 1 is decidable (`Word.cmpAtOne_spec`), but this program stops
+after 1024 coefficients.
 -/
 
 open Arborescent
@@ -80,18 +84,20 @@ def showOrder : Option Ordering → String
   | some .lt => "<"
   | some .eq => "="
   | some .gt => ">"
-  | none => "undecided"
+  | none => "-"
 
-/-- The search depth, and the exponent of the number of coefficients. -/
-def depth : Nat := 6
-
+/-- The order at 1, and the order at infinity if the trees are equal or have no inverses. -/
 def orders (f g : CTerm) : Option Ordering × Option Ordering :=
-  let u := f.toWord.red
-  let v := g.toWord.red
-  (u.compareAtOne? 10 v,
-    match f.toAddTree?, g.toAddTree? with
-    | some a, some b => some (a.cmpAtInfty b)
-    | _, _ => u.compareAtInfty? depth v)
+  let one := f.toWord.red.compareAtOne? 10 g.toWord.red
+  (one,
+    if one == some .eq then some .eq
+    else match f.toAddTree?, g.toAddTree? with
+      | some a, some b => some (a.cmpAtInfty b)
+      | _, _ => none)
+
+def report (place f g reason : String) : Option Ordering → IO Unit
+  | none => IO.println s!"at {place} not compared: {reason}"
+  | r => IO.println s!"at {place} {f} {showOrder r} {g}"
 
 public def main (args : List String) : IO UInt32 := do
   match args with
@@ -99,8 +105,8 @@ public def main (args : List String) : IO UInt32 := do
     match parse f, parse g with
     | .ok x, .ok y =>
       let (a, b) := orders x y
-      IO.println s!"at 1:        {f} {showOrder a} {g}"
-      IO.println s!"at infinity: {f} {showOrder b} {g}"
+      report "1:       " f g "the first 1024 coefficients are equal" a
+      report "infinity:" f g "only trees without inverses are compared" b
       return 0
     | .error e, _ | _, .error e => IO.eprintln e; return 1
   | [] =>

@@ -3,9 +3,9 @@ module
 /-!
 # Words and the decision procedures: the programs
 
-This file and the other files in `ArborescentNumbers/Algorithm` contain only programs and do not import
-Mathlib, so that they can be compiled to the executable `arborder`.  Their correctness is proved in
-`DecideEq.lean`, `DecideAtOne.lean`, `DecideAtInfinity.lean` and `CertAtInfinity.lean`.
+This file contains only programs and does not import Mathlib, so that they can be compiled to the
+executable `arborder`.  Their correctness is proved in `DecideEq.lean`, `DecideAtOne.lean` and
+`DecideAtInfinity.lean`.
 -/
 
 @[expose] public section
@@ -154,9 +154,6 @@ def isOneAux : Nat → Word → Bool
 
 /-- Decides whether `w` has the value `1` in `F`. -/
 def isOne (w : Word) : Bool := isOneAux (size w) (red w)
-
-/-- Decides whether two words have the same value in `F`. -/
-def eqW (a b : Word) : Bool := a == b || isOne (rapp (inv a) b)
 
 end Word
 

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Tests of arborder.py: algebraic laws, independent numerical values, linear order, statistics.
+"""Tests of arborder.py: algebraic laws, independent numerical values, linear order.
 
     python3 test_arborder.py [bound for the complexity n] [seconds]
 """
@@ -15,7 +15,7 @@ from functools import lru_cache
 import mpmath as mp
 
 import arborder as A
-from arborder import ONE, Tree, Undecided, bracket, compare_at_infinity, compare_at_one, difference
+from arborder import ONE, bracket, compare_at_infinity, compare_at_one, difference, inverse_free
 
 mp.mp.dps = 40
 
@@ -160,6 +160,23 @@ def all_trees(nmax):
     return by
 
 
+def inverse_free_trees(nmax):
+    """All trees without inverses with n <= nmax."""
+    out = [ONE]
+    for n in range(2, nmax + 1):
+        smaller = list(out)
+
+        def choose(rest, start):
+            if rest == 0:
+                yield ()
+            for i in range(start, len(smaller)):
+                if smaller[i].n <= rest:
+                    for tail in choose(rest - smaller[i].n, i):
+                        yield (smaller[i],) + tail
+        out += [bracket(*xs) for xs in choose(n - 1, 0)]
+    return out
+
+
 def main():
     nmax = int(sys.argv[1]) if len(sys.argv) > 1 else 4
     seconds = float(sys.argv[2]) if len(sys.argv) > 2 else 40
@@ -192,57 +209,42 @@ def main():
     print("reduced products agree numerically: ok")
 
     # 3. both orders against numerical values
-    t0 = time.time()
-    every = max(1, len(T) ** 2 // 2000)
-    pairs = [p for p in itertools.combinations(T, 2)]
-    rnd.shuffle(pairs)
-    done = und = differ = checked = 0
-    late, bad1, undecided = [], [], []
-    for f, g in pairs:
-        if time.time() - t0 > seconds:
-            break
-        done += 1
-        one = compare_at_one(f, g)
-        assert one != 0
-        try:
-            inf = compare_at_infinity(f, g)
-        except Undecided as e:
-            und += 1
-            undecided.append((f, g, str(e)))
-            continue
-        differ += one != inf
-        if done % every == 0:
-            u = Counter({f: 1, g: -1})
-            for points, w, r, bad in (((-30, -20), difference(f, g), one, bad1),
-                                      ((1e100, 1e30, 1e12, 1e5, 1000, 50, 5), u, inf, late)):
-                L, s = numeric_sign(w, points)
+    def check(name, pairs, compare, combination, points):
+        t0 = time.time()
+        done = checked = 0
+        bad = []
+        every = max(1, len(pairs) // 500)
+        for f, g in pairs:
+            if time.time() - t0 > seconds:
+                break
+            r = compare(f, g)
+            assert r != 0 and compare(g, f) == -r
+            if done % every == 0:
+                L, s = numeric_sign(combination(f, g), points)
                 if s:
                     checked += 1
-                    if s != (-r if w is not u else r):
+                    if s != -r:
                         bad.append((f, g, L, r, s))
-    print(f"pairs: {done} of {len(pairs)}, undecided at infinity: {und}, orders differ: {differ}")
-    print(f"numerical checks: {checked}, near 1 contradictory: {len(bad1)}, "
-          f"sign at the largest computable point different: {len(late)}")
-    for x in bad1[:5]:
-        print("   near 1:", *x)
-    for x in late[:8]:
-        print("   large x:", *x)
-    print("undecided, for example:")
-    for x in undecided[:8]:
-        print("  ", *x)
-    print("methods:", dict(A.stats))
+            done += 1
+        print(f"{name}: {done} of {len(pairs)} pairs, {checked} numerical checks, contradictory: {len(bad)}")
+        for x in bad[:8]:
+            print("  ", *x)
+
+    pairs = list(itertools.combinations(T, 2))
+    rnd.shuffle(pairs)
+    check("order at 1", pairs, compare_at_one, difference, (-30, -20))
+    free = inverse_free_trees(nmax + 2)
+    assert {t for t in T if inverse_free(t)} == {t for t in free if t.n <= nmax}
+    pairs = list(itertools.combinations(free, 2))
+    rnd.shuffle(pairs)
+    check("order at infinity", pairs, compare_at_infinity, lambda f, g: Counter({f: -1, g: 1}),
+          (1e100, 1e30, 1e12, 1e5, 1000, 50, 5))
 
     # 4. transitivity of the order at infinity
-    n = 0
-    for _ in range(3000):
-        a, b, c = rnd.sample(small, 3)
-        try:
-            x, y, z = compare_at_infinity(a, b), compare_at_infinity(b, c), compare_at_infinity(a, c)
-        except Undecided:
-            continue
-        n += 1
-        assert not (x == y and z != x), (a, b, c)
-    print(f"transitivity: ok ({n} triples)")
+    for a, b, c in itertools.permutations(free[:20], 3):
+        if compare_at_infinity(a, b) < 0 and compare_at_infinity(b, c) < 0:
+            assert compare_at_infinity(a, c) < 0, (a, b, c)
+    print("transitivity: ok")
 
 
 if __name__ == "__main__":
