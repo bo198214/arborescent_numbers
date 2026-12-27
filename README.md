@@ -28,6 +28,9 @@ continuous **third operation** (Definition 45), the real power `a ↑ x = x ^ |a
 operations after that. The second one consists of functions and has nontrivial operations of every
 level.
 
+The **cancellation algorithm** of Section 5.3 is formalised: every tree fraction has a unique reduced form, an
+algorithm computes it, and two tree fractions are equal in `F` if and only if their reduced forms are equal.
+
 There are also **proved algorithms** that decide the equality in `F`, the order at `1`, and for trees without
 inverses the order at infinity; see [Algorithms](#algorithms).
 
@@ -51,6 +54,9 @@ theorem Arborescent.conjecture3                   -- MulPow f → f ≠ id → {
 theorem Arborescent.conjecture17                  -- f ≠ 1 → {x | f x = x}.Finite, f in P°_I
 theorem Arborescent.conjecture15                  -- the order at infinity is a linear coppice order
 theorem Arborescent.not_conjecture2 : ¬ Conjecture2
+theorem Arborescent.FracTree.cancellative         -- a ⊕ x = a ⊕ y → x = y
+theorem Arborescent.TreeFrac.val_eq_val_iff       -- val r = val s ↔ reduce r = reduce s
+def Arborescent.FracTree.equivReduced             -- F ≃ the reduced tree fractions
 instance Arborescent.FracTree.instDecidableEq : DecidableEq FracTree
 theorem Arborescent.Word.cmpAtOne_spec            -- decides the order at 1 on F
 theorem Arborescent.AddTree.cmpAtInfty_spec       -- decides the order at infinity without inverses
@@ -163,16 +169,39 @@ are richer higher operations is open.
 Wilkie's theorem (the real exponential field is o-minimal) is stronger than Khovanskii's theorem. It is not
 needed and not formalised.
 
+## Cancelling tree fractions
+
+A tree fraction `[a₁, …, aₘ]∼[b₁, …, bₙ]` has two multisets of tree fractions as denominators and numerators. The
+type of all tree fractions is `TreeFrac` (`F*` in the thesis), and `val : F* → F` is the value. A tree fraction is
+reduced if on no level a denominator and a numerator can be removed without changing the value. The proofs
+differ from those of the thesis and are purely algebraic:
+
+1. **The difference.** For `u = [A]∼[B]` the formal difference `D(u) = B - A u`, an integer combination of
+   elements of `F`, depends only on `u`. The reason is that the pairs `(u, m)` of an element of a left-commutative
+   coppice `X` and a function `m : X → ℤ` form again such a coppice, with `D(x ⊕ y) = x + D(y)` and
+   `D(u v) = D(u) v + D(v)`.
+2. **`F` is cancellative** (Prop. 75): the same construction is applied to the largest cancellative quotient of
+   `F`, and then step 4 of the proof of Conjecture 16 shows that this quotient is `F`. Hence a pair `a`, `b` can
+   be removed from `u` if and only if `a u = b`.
+3. **Uniqueness** (Prop. 76): if `[A]∼[B]` is reduced then nothing cancels in `B - A u`. So `B` and `A u` are the
+   positive and the negative part of `D(u)`.
+4. **The algorithm** `reduce` multiplies `[A]∼` and `[B]`. In the product `[C r∼, A]∼[B s, D]` of two reduced
+   fractions `r = [A]∼[B]` and `s = [C]∼[D]` the common elements of `B` and `C` cancel. After that only pairs `a` in
+   `A` and `d` in `D` can cancel, and only if `a∼ d` is the value of the whole product. So either the fraction is
+   reduced, or the result is one of the products `a∼ d`, which are known by recursion.
+
 ## Algorithms
 
 | Question | Trees | Result |
 |---|---|---|
+| reduced form | all tree fractions | computable |
 | equality | all of `F` | decidable |
 | order at `1` | all of `F` | decidable |
 | order at infinity | trees without inverses | decidable |
 | order at infinity | all of `F` | open |
 
-- **Equality.** A word in the letters `[x]` and `[x]∼` has the value `1` if and only if its negative and
+- **Reduced form.** See above. Comparing the reduced forms also decides equality.
+- **Equality.** A second algorithm works with words. A word in the letters `[x]` and `[x]∼` has the value `1` if and only if its negative and
   positive letters can be matched such that a shorter word belonging to each pair has the value `1`. This
   is step 4 of the proof of Conjecture 16, used as a recursion.
 - **Order at 1.** Different trees have different series with rational coefficients, and the first
@@ -183,14 +212,18 @@ needed and not formalised.
 It is open whether the order at infinity is decidable on all of `F` without Schanuel's conjecture, which is not
 proved.
 
-The programs in `ArborescentNumbers/Algorithm/Word.lean` do not import Mathlib and can be compiled (the parser
+The programs in `ArborescentNumbers/Algorithm/` do not import Mathlib and can be compiled (the parser
 and the output in `Arborder.lean` are not verified):
 
 ```bash
 lake exe arborder '1+2' '2+1'
 ```
 
-It prints `>` at `1` and `<` at infinity. The syntax is `1`, `2`, `f + g`, `f * g`, `f~` for the inverse and
+```bash
+lake exe arborder '[1]~*(1+2)'
+```
+
+The first command prints `>` at `1` and `<` at infinity, the second one the reduced form `[1]~[1,1]`. The syntax is `1`, `2`, `f + g`, `f * g`, `f~` for the inverse and
 `[f, g]` for `f + (g + 1)`.
 
 `python/arborder.py` is a program in Python for the same questions, which is not verified. Its tests need
@@ -228,7 +261,10 @@ python3 python/arborder.py '1+2' '2+1'
 | `TameFunctions.lean` | | functions as solutions of systems, two functions agree at finitely many points |
 | `OrderAtInfinity.lean` | Def. 18, Conj. 3, 15, 17 | `conjecture3`, `conjecture15`, `conjecture17` |
 | `PolynomialFunctions.lean` | Conj. 2 | `not_conjecture2`, finitely many fixed points |
-| `Algorithm/Word.lean` | | the programs, without proofs and without Mathlib |
+| `Algorithm/Word.lean`, `Algorithm/TreeFraction.lean` | | the programs, without proofs and without Mathlib |
+| `Difference.lean` | Prop. 67, 75, 84 | the difference `B - A u`, `F` is cancellative |
+| `TreeFraction.lean` | Def. 34 | tree fractions `F*` (`TreeFrac`), their value and their equality |
+| `Reduction.lean` | Def. 32–35, Prop. 74, 76–79 | uniqueness of the reduced form, the cancellation algorithm |
 | `DecideEq.lean` | Section 5.3.1 | equality in `F` is decidable |
 | `DecideAtOne.lean` | Def. 44 | the order at `1` is decidable |
 | `DecideAtInfinity.lean` | Def. 17, Prop. 34 | the order at infinity is decidable for trees without inverses |

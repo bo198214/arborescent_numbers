@@ -34,7 +34,11 @@ public import ArborescentNumbers.Khovanskii
 public import ArborescentNumbers.TameFunctions
 public import ArborescentNumbers.OrderAtInfinity
 public import ArborescentNumbers.PolynomialFunctions
+public import ArborescentNumbers.Difference
 public import ArborescentNumbers.Algorithm.Word
+public import ArborescentNumbers.Algorithm.TreeFraction
+public import ArborescentNumbers.TreeFraction
+public import ArborescentNumbers.Reduction
 public import ArborescentNumbers.DecideEq
 public import ArborescentNumbers.DecideAtOne
 public import ArborescentNumbers.DecideAtInfinity

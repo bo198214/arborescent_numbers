@@ -1,6 +1,7 @@
 module
 
-public import ArborescentNumbers.ClosedSet
+public import ArborescentNumbers.Algorithm.Word
+public import ArborescentNumbers.Difference
 
 /-!
 # Equality of fractional trees is decidable
@@ -22,24 +23,6 @@ that the words of all matched pairs have the value `1`, which is checked recursi
 @[expose] public section
 
 namespace Arborescent
-
-/-- Brackets of fractional trees determine the multiset. -/
-theorem FracTree.bracket_injective {α β : Multiset FracTree} (h : bracket α = bracket β) :
-    α = β := by
-  set π := FracTree.lift TSeries
-  have h' : bracket (α.map π) = bracket (β.map π) := by
-    have := congrArg π h
-    unfold bracket at this ⊢
-    rwa [π.map_shift, π.map_shift, π.map_one] at this
-  obtain ⟨S, hS, hS', hm⟩ := exists_closed_multiset π (α + β)
-  refine Multiset.map_injective (FracTree.injective_formal π)
-    (hS'.eq_of_sum_eq hS ?_ ?_ (TSeries.sum_eq_of_bracket_eq h'))
-  · intro a ha
-    obtain ⟨t, ht, rfl⟩ := Multiset.mem_map.mp ha
-    exact hm t (Multiset.mem_add.mpr (Or.inl ht))
-  · intro a ha
-    obtain ⟨t, ht, rfl⟩ := Multiset.mem_map.mp ha
-    exact hm t (Multiset.mem_add.mpr (Or.inr ht))
 
 section Matching
 

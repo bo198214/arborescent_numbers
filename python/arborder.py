@@ -20,7 +20,7 @@ Method
   4. Order at infinity, only for trees without inverses.  The greatest element of the difference of the
      multisets decides (thesis, Def. 17; theorem `AddTree.cmpAtInfty_spec`).
 
-This program is not verified.  The verified programs are in ArborescentNumbers/Algorithm/Word.lean; they are
+This program is not verified.  The verified programs are in ArborescentNumbers/Algorithm/; they are
 compiled to the executable `arborder` (see Arborder.lean).
 """
 from __future__ import annotations

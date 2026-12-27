@@ -1,12 +1,14 @@
 module
 
 import ArborescentNumbers.Algorithm.Word
+import ArborescentNumbers.Algorithm.TreeFraction
 
 /-!
 # The program `arborder`
 
     lake exe arborder '1+2' '2+1'          compares two fractional trees at 1 and at infinity
-    lake exe arborder < pairs.txt          the same for the lines `f ; g` of a file
+    lake exe arborder '[1]~*(1+2)'         cancels: prints the reduced tree fraction
+    lake exe arborder < file.txt           the same for the lines `f ; g` and `f` of a file
 
 Syntax: `1`, `2` (which is `1 + 1`), `f + g`, `f * g`, the inverse `f~`, the bracket
 `[f, g] = f + (g + 1)`, and parentheses.  `+` is not associative, so `f + g + h` is refused.
@@ -14,10 +16,10 @@ Syntax: `1`, `2` (which is `1 + 1`), `f + g`, `f * g`, the inverse `f~`, the bra
 The order at infinity is only computed for trees without inverses; for other trees, unless they are
 equal, the program says that it does not compare them.
 
-Every answer for the equality, for the order at 1 and for the order at infinity is proved to be correct
-(`Word.isOne_iff`, `Word.compareAtOne?_spec`, `AddTree.cmpAtInfty_spec`); this does not cover the parser
-and the output in this file.  The order at 1 is decidable (`Word.cmpAtOne_spec`), but this program stops
-after 1024 coefficients.
+The reduced tree fraction and every answer for the equality, for the order at 1 and for the order at
+infinity are proved to be correct (`CTerm.toFracList_spec`, `Word.isOne_iff`, `Word.compareAtOne?_spec`,
+`AddTree.cmpAtInfty_spec`); this does not cover the parser and the output in this file.  The order at 1 is
+decidable (`Word.cmpAtOne_spec`), but this program stops after 1024 coefficients.
 -/
 
 open Arborescent
@@ -80,6 +82,20 @@ def parse (s : String) : Except String CTerm := do
   let rest := rest.dropWhile (· == ' ')
   if rest.isEmpty then return t else throw s!"unexpected input at '{String.ofList rest}'"
 
+/-- Print a tree fraction as `[a, …]~[b, …]`, with sorted entries. -/
+def showFrac (r : FracList) : String := join (go r)
+where
+  join (t : List String × List String) : String :=
+    if t.1.isEmpty && t.2.isEmpty then "1" else list "~" t.1 ++ list "" t.2
+  list (e : String) (l : List String) : String :=
+    if l.isEmpty then "" else "[" ++ ",".intercalate
+      (l.mergeSort fun a b => a.length < b.length || (a.length == b.length && a ≤ b)) ++ "]" ++ e
+  go : FracList → List String × List String
+    | .nil => ([], [])
+    | .cons s x r =>
+      let u := go r
+      if s then (u.1, join (go x) :: u.2) else (join (go x) :: u.1, u.2)
+
 def showOrder : Option Ordering → String
   | some .lt => "<"
   | some .eq => "="
@@ -109,6 +125,10 @@ public def main (args : List String) : IO UInt32 := do
       report "infinity:" f g "only trees without inverses are compared" b
       return 0
     | .error e, _ | _, .error e => IO.eprintln e; return 1
+  | [f] =>
+    match parse f with
+    | .ok x => IO.println (showFrac x.toFracList); return 0
+    | .error e => IO.eprintln e; return 1
   | [] =>
     let stdin ← IO.getStdin
     let mut line ← stdin.getLine
@@ -122,7 +142,12 @@ public def main (args : List String) : IO UInt32 := do
           IO.println s!"{f.trimAscii} ; {g.trimAscii} ; {showOrder a} ; {showOrder b} ; {(← IO.monoMsNow) - t0} ms"
           (← IO.getStdout).flush
         | .error e, _ | _, .error e => IO.eprintln e; return 1
+      | [f] =>
+        unless f.isEmpty do
+          match parse f with
+          | .ok x => IO.println s!"{f} ; {showFrac x.toFracList}"; (← IO.getStdout).flush
+          | .error e => IO.eprintln e; return 1
       | _ => pure ()
       line ← stdin.getLine
     return 0
-  | _ => IO.eprintln "usage: arborder f g   or   arborder < pairs.txt"; return 1
+  | _ => IO.eprintln "usage: arborder f g   or   arborder f   or   arborder < file.txt"; return 1
