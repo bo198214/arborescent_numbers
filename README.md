@@ -2,7 +2,8 @@
 
 Lean 4 / Mathlib formalisation around H. Trappmann,
 [*Arborescent Numbers: Higher Arithmetic Operations and Division Trees*](https://publishup.uni-potsdam.de/opus4-ubp/frontdoor/index/index/docId/1411)
-(University of Potsdam, 2007).
+(University of Potsdam, 2007). A copy of the thesis is in this repository:
+[`paper/trappmann-dissertation.pdf`](paper/trappmann-dissertation.pdf).
 
 **The mathematics is explained in the paper
 [*Fractional trees in Lean: An explanation of the formal proofs*](paper/fractional-trees.pdf)**
@@ -162,7 +163,7 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 
 ## Paper
 
-The PDF is built with pdfLaTeX. Run this command in the folder `paper` until the references are resolved:
+`fractional-trees.pdf` is built with pdfLaTeX. Run this command in the folder `paper` until the references are resolved:
 
 ```bash
 pdflatex fractional-trees.tex
