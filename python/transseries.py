@@ -4,9 +4,9 @@
     python3 transseries.py '[1]~[1,1]' '[1,1]'               which function is greater for large x?
     python3 transseries.py '[1]~[1,1]'                       the expansion of one function
     options:  --terms N    terms in each of the two smallest scale elements (default 8)
-              --powers P   terms in each greater scale element (default 4)
+              --powers P   terms in each greater scale element (default 5)
               --digits D   digits of the coefficients (default 40)
-              --seconds S  time limit (default 60)
+              --seconds S  time limit (default 5)
               --check Y    also compare the values at ln x = Y, with high precision
 
 The input syntax is that of arborder.py.  Everything is written in the coordinate y = ln x: the tree t is
@@ -93,7 +93,7 @@ def _max(*orders):
 class Expansion:
     """The arithmetic of series for a fixed number of terms and digits, with a growing scale."""
 
-    def __init__(self, terms=8, powers=4, digits=40, seconds=None):
+    def __init__(self, terms=8, powers=5, digits=40, seconds=None):
         if terms < 2 or powers < 2 or digits < 5:
             raise ValueError("at least 2 terms, 2 powers and 5 digits are necessary")
         self.n = terms
@@ -487,7 +487,11 @@ class Result:
     reason: str = ""                # why it is undecided
 
 
-def compare(f: Tree, g: Tree, terms=8, powers=4, digits=40, seconds=60, shortcut=True) -> Result:
+# The numbers of terms and powers that are tried one after the other, before the numbers given by the user
+STAGES = ((3, 3), (4, 3), (4, 4), (4, 5), (8, 4))
+
+
+def compare(f: Tree, g: Tree, terms=8, powers=5, digits=40, seconds=5, shortcut=True) -> Result:
     """Compare f and g for large x.  With shortcut=False the exponentiality is not used."""
     if f is g:
         return Result(0, "equality")
@@ -499,7 +503,7 @@ def compare(f: Tree, g: Tree, terms=8, powers=4, digits=40, seconds=60, shortcut
     u = difference(g, f)
     result, reason = None, ""
     # Begin with few terms.  A result without assumptions is accepted at once, otherwise the last one counts.
-    for n, p in dict.fromkeys([(min(4, terms), min(3, powers)), (min(4, terms), powers), (terms, powers)]):
+    for n, p in dict.fromkeys((min(n, terms), min(p, powers)) for n, p in STAGES + ((terms, powers),)):
         x = Expansion(n, p, digits, None if end is None else end - time.monotonic())
         try:
             with decimal.localcontext(x.ctx):
@@ -514,7 +518,7 @@ def compare(f: Tree, g: Tree, terms=8, powers=4, digits=40, seconds=60, shortcut
     return result or Result(None, "transseries", terms=terms, powers=powers, reason=reason)
 
 
-def expand(t: Tree, terms=8, powers=4, digits=40, seconds=60, count=6) -> str:
+def expand(t: Tree, terms=8, powers=5, digits=40, seconds=5, count=6) -> str:
     """The first terms of the expansion of t^(y) = ln t(e^y)."""
     x = Expansion(terms, powers, digits, seconds)
     with decimal.localcontext(x.ctx):
@@ -626,9 +630,9 @@ def main(argv=None):
     p.add_argument("f")
     p.add_argument("g", nargs="?")
     p.add_argument("--terms", type=int, default=8, help="terms in the two smallest scale elements (8)")
-    p.add_argument("--powers", type=int, default=4, help="terms in each greater scale element (4)")
+    p.add_argument("--powers", type=int, default=5, help="terms in each greater scale element (5)")
     p.add_argument("--digits", type=int, default=40, help="digits of the coefficients (40)")
-    p.add_argument("--seconds", type=float, default=60, help="time limit (60)")
+    p.add_argument("--seconds", type=float, default=5, help="time limit (5)")
     p.add_argument("--check", type=Decimal, metavar="Y", help="also compare the values at ln x = Y")
     a = p.parse_args(argv)
     try:
