@@ -2011,7 +2011,7 @@ In a \emph{linear} coppice order with $1<2$ the inequality $[1,2\inv]<[h,h\inv]$
 not the intersection of the linear ones.
 \end{remark}
 
-\subsection{How different are the two orders?}
+\subsection{How different are the two orders?}\label{sec:howdifferent}
 If $r$ and $s$ are not comparable in $<_u$, then they are not comparable in $<_{\min}$. If $r<_us$, one can search for a derivation of
 $r<_{\min}s$ from the rules of a coppice order and $1<2$.
 \begin{itemize}
@@ -2069,6 +2069,36 @@ The second inequality follows from $2<b$. For the first one let $p=4\inv a$. The
 So $[4]<z$ by Proposition~\ref{prop:slack}(1) with $w=1$ and $v=p$. Finally $z=a\oplus(2p\oplus p)<a\oplus(2\oplus1)=[2,a]$.
 \end{proof}
 
+We do not have a proof that summands can always be cancelled. The following results are true in general.
+
+\begin{proposition}\label{prop:cancel}
+Let $<$ be a coppice order on a left-commutative coppice.
+\begin{enumerate}
+\item If $a(d\oplus q)\le j$ and $d\le a(j\oplus q)$, then $d\le j$.
+\item Let $r=(c\,b\oplus k)\,a\inv$ and $s=(c\,a\oplus k)\,b\inv$. If $c\oplus r<c\oplus s$, then $r<s$.
+\item If $c\oplus r<c\oplus s$ and $r<t$, then $r<[c\,t\inv]\inv(c\oplus s)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) We have $a\inv d\le j\oplus q$ and $d\oplus q\le a\inv j$. Therefore
+\[
+  [a]\,(a\inv d)=d\oplus a\inv d\le d\oplus(j\oplus q)=j\oplus(d\oplus q)\le j\oplus a\inv j=[a]\,(a\inv j),
+\]
+and we multiply by $a[a]\inv$. (2) The element $m=c\,a\oplus(c\,b\oplus k)$ is equal to $(c\oplus r)\,a$ and to $(c\oplus s)\,b$. So
+$(c\oplus s)\,b=(c\oplus r)\,a<(c\oplus s)\,a$, and $b<a$. Then $r\,a=c\,b\oplus k<c\,a\oplus k=s\,b<s\,a$. (3) From $c\,t\inv<c\,r\inv$ we get
+$[c\,t\inv]\,r<[c\,r\inv]\,r=c\oplus r<c\oplus s$.
+\end{proof}
+
+In a linear order (1) is clear: if $j<d$, then $d\le a(j\oplus q)<a(d\oplus q)\le j$. The proof for a partial order cannot use this distinction of cases.
+In (2) the summands $c\,a$ and $c\,b$ that we want to cancel occur in one element $m$. For given $r$ and $s$ there need not be such $a$, $b$, $k$ in $\F$. In (3) the
+right side is $s$ for $t=s$. If $s<t$, then the right side is a new upper bound of $r$, but it is still greater than $s$. So we can
+repeat (3), but after finitely many steps we do not get $r<s$. This is the gap in our attempts to prove the cancellation law.
+
+A counterexample consists of elements with $r<_us$ for which $r<_{\min}s$ is false. An order as in the proof of Theorem~\ref{thm:different} cannot
+show this, because summands can be cancelled in it. The pairs with a derivation in Section~\ref{sec:howdifferent} are not counterexamples. For the 12 open pairs we searched for a derivation of
+$c\oplus r<_{\min}c\oplus s$ with $c=1$ and $c=2$ and found none. This search is \emph{not} formalised.
+
 \begin{inlean}
 The files are \lean{UniformOrder}, \lean{SmallestOrder} and \lean{DecideUniform}; the program is \lean{Algorithm/Uniform}. The functions $g$ are the elements of
 the type \lean{Model}, and $r_g(x)$ is \lean{m.fn r x}. The definitions of the two orders are
@@ -2079,7 +2109,7 @@ def SmallestLt (r s : FracTree) : Prop :=
   ∀ R : FracTree → FracTree → Prop, IsCoppiceOrder R → R 1 (1 + 1) → R r s
 \end{leancode}
 Theorem~\ref{thm:different} is in the file \lean{SmallestOrder}; the points $P$ are the type \lean{Twist.Pt}, and the coppice order is
-\lean{Twist.Lt}. Proposition~\ref{prop:slack} is true in each coppice and is in the file \lean{CoppiceOrder}. The algorithm is \lean{CTerm.cmpUniform}, and its correctness is
+\lean{Twist.Lt}. Propositions~\ref{prop:slack} and~\ref{prop:cancel} are in the file \lean{CoppiceOrder}. The algorithm is \lean{CTerm.cmpUniform}, and its correctness is
 \lean{CTerm.cmpUniform\_spec}. That it ends is clear in Lean, because every function without the keyword \lean{partial} ends. The result is the
 instance \lean{FracTree.instDecidableUniformLt}. Proposition~\ref{prop:smallest}(3) is proved by running the algorithm in Lean.
 \end{inlean}
@@ -2209,6 +2239,8 @@ Theorem~\ref{thm:different} & \lean{FracTree.uniformLt\_crossTree}, \lean{FracTr
 Proposition~\ref{prop:slack} & \lean{IsCoppiceOrder.lt\_of\_add\_le\_add},
   \lean{IsCoppiceOrder.lt\_of\_add\_le\_add\_of\_lt} & \lean{CoppiceOrder} \\
 Proposition~\ref{prop:four} & \lean{FracTree.smallestLt\_bracket\_four} & \lean{SmallestOrder} \\
+Proposition~\ref{prop:cancel} & \lean{IsCoppiceOrder.le\_of\_swap}, \lean{lt\_of\_add\_lt\_add\_of\_common},
+  \lean{lt\_of\_add\_lt\_add\_of\_lt} & \lean{CoppiceOrder} \\
 Lemma~\ref{lem:cut} & \lean{Uniform.mem\_cone\_cut\_nonneg}, \lean{Uniform.mem\_cone\_cut\_eq} & \lean{DecideUniform} \\
 Lemma~\ref{lem:prune} & \lean{Uniform.cone\_prune} & \lean{DecideUniform} \\
 Theorem~\ref{U} & \lean{CTerm.cmpUniform\_spec}, \lean{FracTree.instDecidableUniformLt} & \lean{DecideUniform} \\

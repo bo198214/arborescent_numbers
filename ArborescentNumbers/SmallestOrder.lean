@@ -19,8 +19,8 @@ This action is monotone for the following order of the points: compare `x` and `
 `w`.
 
 We do not know whether `c ⊕ r < c ⊕ s` implies `r < s` in the smallest order.  The restricted
-cancellation laws `IsCoppiceOrder.lt_of_add_le_add` and `IsCoppiceOrder.lt_of_add_le_add_of_lt` are true in each coppice
-order, and `FracTree.smallestLt_bracket_four` is an application of the first one.
+cancellation laws in the file `CoppiceOrder.lean` are true in each coppice order, and `FracTree.smallestLt_bracket_four` is an application of
+`IsCoppiceOrder.lt_of_add_le_add`.
 -/
 
 @[expose] public section

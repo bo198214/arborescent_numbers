@@ -117,4 +117,65 @@ theorem conjecture4_of_conjecture13 (h : Conjecture13) : Conjecture4 := by
 
 end
 
+section Cancel
+
+/-! ### Cancellation of summands
+
+It is not known whether `c ⊕ r < c ⊕ s` implies `r < s` in the smallest coppice order with `1 < 2`.  Here are some
+results in this direction for an arbitrary coppice order. -/
+
+variable {X : Type*} [LcCoppice X] {R : X → X → Prop}
+
+local notation:50 a " ≤ᵣ " b => (a = b ∨ R a b)
+
+theorem IsCoppiceOrder.le_trans' (hR : IsCoppiceOrder R) {a b c : X} (h : a ≤ᵣ b) (h' : b ≤ᵣ c) : a ≤ᵣ c := by
+  rcases h with rfl | h
+  · exact h'
+  · rcases h' with rfl | h'
+    · exact .inr h
+    · exact .inr (hR.trans _ _ _ h h')
+
+/-- The swap rule: if `a (d ⊕ q) ≤ j` and `d ≤ a (j ⊕ q)`, then `d ≤ j`.  In a linear order this is clear.  In general
+it follows from `[a] (a∼ d) ≤ d ⊕ j ⊕ q ≤ [a] (a∼ j)`. -/
+theorem IsCoppiceOrder.le_of_swap (hR : IsCoppiceOrder R) {a d j q : X} (h : a * (d + q) ≤ᵣ j)
+    (h' : d ≤ᵣ a * (j + q)) : d ≤ᵣ j := by
+  have h1 : a⁻¹ * d ≤ᵣ j + q := h'.imp (fun h => by rw [h, inv_mul_cancel_left]) fun h => by
+    simpa using hR.mul_left a⁻¹ _ _ h
+  have h2 : d + q ≤ᵣ a⁻¹ * j := h.imp (fun h => by rw [← h, inv_mul_cancel_left]) fun h => by
+    simpa using hR.mul_left a⁻¹ _ _ h
+  have e : ∀ x : X, (a + 1) * (a⁻¹ * x) = x + a⁻¹ * x := fun x => by rw [add_mul, one_mul, mul_inv_cancel_left]
+  have h3 : (a + 1) * (a⁻¹ * d) ≤ᵣ (a + 1) * (a⁻¹ * j) := by
+    rw [e, e]
+    refine hR.le_trans' (b := d + (j + q)) (h1.imp (fun h => by rw [h]) (hR.add_left _ _ _)) ?_
+    rw [LcCoppice.add_left_comm]
+    exact h2.imp (fun h => by rw [h]) (hR.add_left _ _ _)
+  refine h3.imp (fun h => ?_) fun h => ?_
+  · simpa using h
+  · simpa [mul_assoc] using hR.mul_left a _ _ (hR.mul_left (a + 1)⁻¹ _ _ h)
+
+/-- The summand `c` can be cancelled in `c ⊕ r < c ⊕ s`, if there is an element `c a ⊕ c b ⊕ k` that is equal to both
+`(c ⊕ r) a` and `(c ⊕ s) b`. -/
+theorem IsCoppiceOrder.lt_of_add_lt_add_of_common (hR : IsCoppiceOrder R) {c r s a b k : X}
+    (hr : r * a = c * b + k) (hs : s * b = c * a + k) (h : R (c + r) (c + s)) : R r s := by
+  have h1 : (c + r) * a = (c + s) * b := by rw [add_mul, add_mul, hr, hs, LcCoppice.add_left_comm]
+  have h2 : R b a := by
+    have := hR.mul_right a _ _ h
+    rw [h1] at this
+    simpa using hR.mul_left (c + s)⁻¹ _ _ this
+  have h3 : R (r * a) (s * b) := by
+    rw [hr, hs]; exact hR.add_right _ _ _ (hR.mul_left _ _ _ h2)
+  have h4 : R (s * b) (s * a) := hR.mul_left _ _ _ h2
+  simpa using hR.mul_right a⁻¹ _ _ (hR.trans _ _ _ h3 h4)
+
+/-- If `c ⊕ r < c ⊕ s` and `r < t`, then `r < [c t∼]∼ (c ⊕ s)`.  For `t = s` the right side is `s`, so a better bound
+`t` gives a better new bound.  But for `s < t` it is still greater than `s`. -/
+theorem IsCoppiceOrder.lt_of_add_lt_add_of_lt (hR : IsCoppiceOrder R) {c r s t : X} (h : R (c + r) (c + s))
+    (ht : R r t) : R r ((c * t⁻¹ + 1)⁻¹ * (c + s)) := by
+  have h1 : R t⁻¹ r⁻¹ := by simpa using hR.mul_right t⁻¹ _ _ (hR.mul_left r⁻¹ _ _ ht)
+  have h2 := hR.mul_right r _ _ (hR.add_right 1 _ _ (hR.mul_left c _ _ h1))
+  rw [add_mul (c * r⁻¹), inv_mul_cancel_right, one_mul] at h2
+  simpa using hR.mul_left (c * t⁻¹ + 1)⁻¹ _ _ (hR.trans _ _ _ h2 h)
+
+end Cancel
+
 end Arborescent
