@@ -13,7 +13,7 @@ are the power-inverse-iterated functions in the coordinate `log (log x)`.
 * `FracTree.UniformLt r s`: the function of `r` is less than the function of `s`, for all `g` and at all points.
   This is a coppice order with `1 < 2`.
 * `FracTree.SmallestLt`: the smallest coppice order on `F` with `1 < 2`.  It is contained in the uniform order.
-  `UniformIsSmallest` is the conjecture that the two orders are equal.
+  `UniformIsSmallest` is the statement that the two orders are equal.  It is false; see `SmallestOrder.lean`.
 
 The uniform order is decidable; see `DecideUniform.lean`.
 -/
@@ -365,8 +365,8 @@ theorem smallestLt_example : SmallestLt (((1 + 1)⁻¹ + 1)⁻¹ * ((1 + 1) + 1)
   have := hO.mul_left (t⁻¹ + 1)⁻¹ _ _ key
   rwa [inv_mul_cancel_left] at this
 
-/-- The conjecture that the uniform order is the smallest coppice order with `1 < 2`.  This is an open problem.
-If it is true, then the smallest order is decidable. -/
+/-- The statement that the uniform order is the smallest coppice order with `1 < 2`.  It is false; see
+`not_uniformIsSmallest` in `SmallestOrder.lean`. -/
 def UniformIsSmallest : Prop := ∀ r s : FracTree, UniformLt r s → SmallestLt r s
 
 end FracTree

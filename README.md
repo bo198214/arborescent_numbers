@@ -15,8 +15,8 @@ What is formalised, with the numbers of the thesis:
   main part of Conjecture 2 is refuted.
 - The cancellation algorithm for tree fractions (Section 5.3) and algorithms for the equality and the order of
   fractional trees are proved to be correct and can be [run](#the-program-arborder).
-- The uniform order, which contains the smallest coppice order with `1 < 2`, is proved to be decidable. Whether the two
-  orders are equal is open; a positive answer would solve Problem 11.
+- The uniform order, which contains the smallest coppice order with `1 < 2`, is proved to be decidable. The two orders
+  are proved to be different, so this does not solve Problem 11.
 
 The rest of the thesis is not formalised.
 
@@ -157,7 +157,8 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 | `DecideAtOne.lean` | Def. 44 | `Word.cmpAtOne`, `Word.cmpAtOne_spec` |
 | `DecideAtInfinity.lean` | Def. 17, Prop. 34 | `AddTree.cmpAtInfty`, `AddTree.cmpAtInfty_spec` |
 | `UniformOrder.lean` | Def. 43 | `FracTree.UniformLt`, `FracTree.SmallestLt`, `FracTree.UniformIsSmallest` |
-| `DecideUniform.lean` | Problem 11 | `CTerm.cmpUniform`, `CTerm.cmpUniform_spec`, `FracTree.instDecidableUniformLt` |
+| `SmallestOrder.lean` | Def. 43, Problem 11 | `FracTree.not_uniformIsSmallest` |
+| `DecideUniform.lean` | | `CTerm.cmpUniform`, `CTerm.cmpUniform_spec`, `FracTree.instDecidableUniformLt` |
 
 ## Paper
 

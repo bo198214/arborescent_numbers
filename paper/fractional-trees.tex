@@ -233,8 +233,8 @@ The relation $<_u$ is a coppice order on $\F$ that contains the smallest coppice
 that finds out for all $r,s\in\F$ whether $r<_us$, $r=s$, $s<_ur$, or none of this is true.
 \end{maintheorem}
 
-Problem~11 of \cite{T} asks whether the smallest order itself is decidable. This would follow if the two orders are equal,
-which we conjecture (Section~\ref{sec:smallest}).
+Problem~11 of \cite{T} asks whether the smallest order itself is decidable. This does not follow, because the two orders are
+different (Theorem~\ref{thm:different}). So the problem remains open.
 
 \subsection{How the proofs work}
 The main tool for Theorems~\ref{A} and~\ref{C} is a criterion (Theorem~\ref{thm:criterion}): a
@@ -1941,33 +1941,98 @@ Theorem~\ref{thm:uniform}(3). The rest is Theorem~\ref{thm:uniform}(1).
 The number of cases grows quickly with the size of the trees. For 7750 pairs of small trees the program needed at most 22~milliseconds
 for each pair. Of 1828 random pairs of larger trees it decided about 1750 in less than two seconds each.
 
-\subsection{Is the uniform order the smallest order?}\label{sec:conjecture}
-\begin{quote}
-\textbf{Conjecture.} If $r<_us$, then $r<_{\min}s$.
-\end{quote}
-If this is true, then the orders $<_u$ and $<_{\min}$ are equal, and $<_{\min}$ is decidable. We only have experimental evidence. If $r$ and
-$s$ are not comparable in $<_u$, then they are not comparable in $<_{\min}$. If $r<_us$, one can search for a derivation of $r<_{\min}s$ from
-the rules of a coppice order and $1<2$.
+\subsection{The uniform order is not the smallest order}\label{sec:different}
+The algorithm distinguishes cases: it may use that $u\le v$ or $v\le u$ at each point, also if $u$ and $v$ are not comparable.
+This cannot be done in the smallest order. Let $3=[1,1]$ and $h=3\inv[2]$.
+
+\begin{theorem}\label{thm:different}
+\begin{enumerate}
+\item $[1,2\inv]<_u[h,h\inv]$.
+\item $[1,2\inv]<_{\min}[h,h\inv]$ is false. So the orders $<_u$ and $<_{\min}$ are different.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) From $3=1\oplus2<_{\min}2\cdot2\oplus2=[2]\,2$ and $[2]=2\oplus1<_{\min}2\oplus(2\oplus2)=3\cdot2$ we get $2\inv<_{\min}h$ and
+$2\inv<_{\min}h\inv$. We compare the functions at a point $x$. If $x\le h_g(x)$, then $g(x)\le g(h_g(x))$ and
+$g((2\inv)_g(x))<g((h\inv)_g(x))$. If $h_g(x)<x$, then $x<(h\inv)_g(x)$, and we use $g(x)<g((h\inv)_g(x))$ and
+$g((2\inv)_g(x))<g(h_g(x))$. In both cases the sum of the two inequalities is the claim.
+
+(2) We construct a coppice order in which the inequality is false. Let $g_A,g_B\colon\R\to\R_{\ge0}$ be continuous and monotone, but not
+necessarily strictly monotone. The functions $r_{g_A}$ and $r_{g_B}$ are still increasing bijections. Let $\F$ act on the points
+$P=(x,y,w)$ of $\R^3$ by
+\[
+  (r\oplus s)(P)=s(P)+G(r(P)),\qquad G(x,y,w)=\bigl(g_A(x),\,g_B(y),\,g_A(x)\,g_B(y)\bigr).
+\]
+Then $r(P)=(r_{g_A}(x),\,r_{g_B}(y),\,w+c_r(x,y))$ with a number $c_r(x,y)$, so $r$ is a bijection, and the laws of a left-commutative
+coppice are clear. Let $P\preceq P'$ if $x\le x'$, $y\le y'$, and moreover $w\le w'$ if $x=x'$ and $y=y'$. This order of $\R^3$ is
+compatible with the addition of vectors. We have $G(P)\succeq0$, and $P\preceq P'$ implies $G(P)\preceq G(P')$ and $r(P)\preceq r(P')$:
+if the first two coordinates of $P$ and $P'$ are equal, then $G(P)=G(P')$, and $r$ adds the same number to $w$ and $w'$. Therefore the relation
+\[
+  r<_us\quad\text{and}\quad r(P)\preceq s(P)\text{ for all }P\in\R^3
+\]
+is a coppice order on $\F$ with $1<2$. It contains $<_{\min}$.
+
+Now let $g_A$ and $g_B$ be piecewise linear with
+\[
+\begin{array}{c|ccccc}
+x & \le-1 & 0 & 3 & 4 \\\hline
+g_A(x) & 2 & 3 & 3 & 5
+\end{array}
+\qquad\qquad
+\begin{array}{c|ccccc}
+y & \le-1 & 0 & 1 & \ge2 \\\hline
+g_B(y) & 3 & 4 & 4 & 9
+\end{array}
+\]
+At the point $P=0$ the trees have the following values and increments.
+\[
+\begin{array}{c|cc|cc|c}
+ & x & y & g_A(x) & g_B(y) & g_A(x)\,g_B(y)\\\hline
+1 & 0 & 0 & 3 & 4 & 12\\
+2\inv & -2 & -3 & 2 & 3 & 6\\
+h & -1 & 1 & 2 & 4 & 8\\
+h\inv & 1 & -1 & 3 & 3 & 9
+\end{array}
+\]
+For example $h_{g_A}(0)=-1$, because $3_{g_A}(-1)=-1+2\cdot2=3$ and $[2]_{g_A}(0)=g_A(2_{g_A}(0))=g_A(3)=3$. So $[1,2\inv]$ has the value $(5,7,18)$
+and $[h,h\inv]$ has the value $(5,7,17)$. Hence $[1,2\inv](0)\preceq[h,h\inv](0)$ is false.
+\end{proof}
+
+\begin{remark}
+The construction works for any number of functions $g_1,\dots,g_k$ and with any function $\psi(g_1(x_1),\dots,g_k(x_k))$, $\psi(0)\ge0$, instead of
+the product. This proves the following. Let $r=A\oplus t$ and $s=B\oplus t$ have the same value at $0$ for each $g_i$. If the lists of the
+increments $(g_1,\dots,g_k)\ne0$ that belong to the elements of $A$ and of $B$ are different, then $r<_{\min}s$ is false. This general form is
+\emph{not} formalised.
+\end{remark}
+
+\subsection{How different are the two orders?}
+If $r$ and $s$ are not comparable in $<_u$, then they are not comparable in $<_{\min}$. If $r<_us$, one can search for a derivation of
+$r<_{\min}s$ from the rules of a coppice order and $1<2$.
 \begin{itemize}
 \item Of the 7750 pairs of small trees 1299 are not comparable. For all other 6451 pairs a program found a derivation. So here the two
 orders agree. An example is Proposition~\ref{prop:smallest}(2).
 \item Of 1828 random pairs of larger trees 2 are equal, 557 are not comparable, and for 1241 a derivation was found. For the other 28 pairs $r<_us$ or
-$s<_ur$ holds, but the search found no derivation. One of them is $[[1,2]\inv3]\inv[2]<_u[2\inv[3]]$ with $3=[1,1]$. So a
-counterexample is not excluded.
+$s<_ur$ holds, but the search found no derivation. One of them is $[[1,2]\inv3]\inv[2]<_u[2\inv[3]]$. Whether these
+inequalities hold in $<_{\min}$ is not known. The method of Theorem~\ref{thm:different} with two functions does not decide it.
 \end{itemize}
 The derivations were found by an unverified program, which also checks each step of them. For the larger trees the order $<_u$ was computed
 with the solver Z3; for 26 of the 28 pairs the verified program gives the same result, and for the other two it was stopped after 45 seconds.
 The pairs and the programs are in the folders \lean{tests} and \lean{python} of the project. This experiment is
 \emph{not} formalised.
 
-We do not have an approach to a proof. The algorithm shows what the difficulty is. Its proof that $r<_us$ distinguishes the cases $u<v$, $u=v$ and
-$u>v$ for points that need not be comparable in $<_{\min}$. A derivation in $<_{\min}$ cannot do this. So one would have to show that
-these distinctions can always be avoided, as in the proof of Proposition~\ref{prop:smallest}(2). Already the following special case is open. By
-Theorem~\ref{thm:uniform}(4) summands can be cancelled in $<_u$. Does $c\oplus r<_{\min}c\oplus s$ imply $r<_{\min}s$? If not, then the
-conjecture is false.
+\subsection{Cancellation in the smallest order}\label{sec:cancelmin}
+By Theorem~\ref{thm:uniform}(4) summands can be cancelled in $<_u$. Does $c\oplus r<_{\min}c\oplus s$ imply $r<_{\min}s$? This is open. A
+test case is the following. Let $4=2\cdot2$, $a=2\inv[1,4]$ and $b=2\inv(a\oplus2)$. Then $a\oplus a=1\oplus[4]$ and $b\oplus b=a\oplus2$. In the smallest order
+we have $2<a<4$, so $2<b$ and $a<4=2\oplus2<b\oplus2$. Therefore
+\[
+  1\oplus[4]=a\oplus a<_{\min}a\oplus(b\oplus2)=1\oplus[a,b].
+\]
+But the search found no derivation of $[4]<_{\min}[a,b]$. The orders in the proof of Theorem~\ref{thm:different} cannot refute this inequality,
+because in these orders summands can be cancelled.
 
 \begin{inlean}
-The files are \lean{UniformOrder} and \lean{DecideUniform}; the program is \lean{Algorithm/Uniform}. The functions $g$ are the elements of
+The files are \lean{UniformOrder}, \lean{SmallestOrder} and \lean{DecideUniform}; the program is \lean{Algorithm/Uniform}. The functions $g$ are the elements of
 the type \lean{Model}, and $r_g(x)$ is \lean{m.fn r x}. The definitions of the two orders are
 \begin{leancode}
 def UniformLt (r s : FracTree) : Prop := ∀ (m : Model) (x : ℝ), m.fn r x < m.fn s x
@@ -1975,7 +2040,8 @@ def UniformLt (r s : FracTree) : Prop := ∀ (m : Model) (x : ℝ), m.fn r x < m
 def SmallestLt (r s : FracTree) : Prop :=
   ∀ R : FracTree → FracTree → Prop, IsCoppiceOrder R → R 1 (1 + 1) → R r s
 \end{leancode}
-The conjecture is the proposition \lean{UniformIsSmallest}. The algorithm is \lean{CTerm.cmpUniform}, and its correctness is
+Theorem~\ref{thm:different} is in the file \lean{SmallestOrder}; the points $P$ are the type \lean{Twist.Pt}, and the coppice order is
+\lean{Twist.Lt}. The algorithm is \lean{CTerm.cmpUniform}, and its correctness is
 \lean{CTerm.cmpUniform\_spec}. That it ends is clear in Lean, because every function without the keyword \lean{partial} ends. The result is the
 instance \lean{FracTree.instDecidableUniformLt}. Proposition~\ref{prop:smallest}(3) is proved by running the algorithm in Lean.
 \end{inlean}
@@ -2021,8 +2087,8 @@ points and intervals. We do not need this, and it is \emph{not} formalised.
 \item \emph{A practical algorithm for the order at infinity.} The algorithm of Theorem~\ref{thm:bound}(2) enumerates
 proofs and is not practical. Is there a practical one?
 
-\item \emph{The smallest order.} Is $<_u$ the smallest coppice order on $\F$ with $1<2$ (Section~\ref{sec:conjecture})? If not, is
-the smallest order decidable (Problem~11 of \cite{T})?
+\item \emph{The smallest order.} Is the smallest coppice order on $\F$ with $1<2$ decidable (Problem~11 of \cite{T})? By
+Theorem~\ref{thm:different} it is not the uniform order. Can summands be cancelled in it (Section~\ref{sec:cancelmin})?
 \end{enumerate}
 
 \clearpage
@@ -2100,6 +2166,8 @@ Theorem~\ref{thm:uniform} & \lean{FracTree.isCoppiceOrder\_uniformLt}, \lean{Sma
   \lean{UniformLt.toPowInvFun\_lt}, \lean{UniformLt.ltAtOne}, \lean{UniformLt.ltAtInfty}, \lean{uniformLt\_iff},
   \lean{eq\_of\_forall\_fn\_eq}, \lean{uniformLt\_add\_left\_iff}, \lean{uniformLt\_add\_right\_iff} & \lean{UniformOrder} \\
 Lemma~\ref{lem:interpolation} & \lean{Model.exists\_eq} & \lean{UniformOrder} \\
+Theorem~\ref{thm:different} & \lean{FracTree.uniformLt\_crossTree}, \lean{FracTree.not\_smallestLt\_crossTree},
+  \lean{FracTree.not\_uniformIsSmallest} & \lean{SmallestOrder} \\
 Lemma~\ref{lem:cut} & \lean{Uniform.mem\_cone\_cut\_nonneg}, \lean{Uniform.mem\_cone\_cut\_eq} & \lean{DecideUniform} \\
 Lemma~\ref{lem:prune} & \lean{Uniform.cone\_prune} & \lean{DecideUniform} \\
 Theorem~\ref{U} & \lean{CTerm.cmpUniform\_spec}, \lean{FracTree.instDecidableUniformLt} & \lean{DecideUniform} \\
