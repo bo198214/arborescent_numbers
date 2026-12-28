@@ -107,6 +107,18 @@ python3 python/arborder.py '1+2' '2+1'
 
 Its tests are in `python/test_arborder.py` and need `mpmath`.
 
+`python/transseries.py` compares two trees for large `x` also if they contain inverses. It expands the functions into
+transseries, with numerical coefficients and an adjustable number of terms. This is not a proof: coefficients that are `0`
+up to the chosen precision are taken for `0`. The program lists the series that it has taken for `0`, and it says
+`undecided` if it finds no difference:
+
+```bash
+python3 python/transseries.py '[[1]~[1,1]]' '[1,1]'
+```
+
+With one tree it prints the expansion of `ln f(e^y)`. The options are `--terms`, `--powers`, `--digits`, `--seconds` and
+`--check`. Its tests are in `python/test_transseries.py` and need `mpmath`.
+
 ## Test data for the uniform order
 
 Each line in the files `*-pairs.txt` of the folder `tests` has the form `f ; g ; result`.
