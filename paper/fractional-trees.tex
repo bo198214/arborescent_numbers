@@ -285,7 +285,7 @@ sizes, which are quotients of odd numbers, shows which elements can be equal.
 Lean~\cite{Lean4} guarantees that each theorem follows from the definitions. The project is based on
 the library Mathlib~\cite{mathlib}, contains no unproved assumptions (\lean{sorry}), and uses only the
 standard axioms of Lean (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}). All theorems,
-propositions and lemmas of this text except Theorem~\ref{thm:decinfty} are formalised; the remarks, the motivations and the discussions
+propositions and lemmas of this text are formalised, Theorem~\ref{thm:decinfty} with an additional hypothesis; the remarks, the motivations and the discussions
 in Sections~\ref{sec:transseries} and~\ref{sec:questions} are not.
 
 What Lean cannot know is whether the definitions express what is meant. This remains to be checked by
@@ -1787,8 +1787,16 @@ exactly one of $r<_\infty s$ and $s<_\infty r$ is true, because $<_\infty$ is a 
 whether this is $r<_\infty s$.
 \end{proof}
 
-This theorem is \emph{not} formalised; only the decidability of the equality and the linearity of the order are proved in Lean. The
-algorithm is not practical. The rest of this subsection describes an idea for a practical one. It is not formalised either.
+\begin{inlean}
+In \lean{DecideAtInfinityExp} the theorem is proved under the hypothesis that the theory of the real numbers with $\exp$ is
+decidable (\lean{computablePred\_ltAtInfty}). Schanuel's conjecture and the theorem of Macintyre and Wilkie are \emph{not}
+formalised in this project. The formula for the graph of $\hat r$ is \lean{CTerm.graph}, and the sentence for $r<_\infty s$ is
+\lean{CTerm.ltSentence}. It is proved that this sentence expresses $r<_\infty s$ (\lean{CTerm.realize\_ltSentence}) and that
+its G\"odel number can be computed from the terms (\lean{CTerm.computable\_encode\_ltSentence}). The word ``decidable'' is
+expressed by \lean{ComputablePred}: there is an algorithm in the sense of computability theory.
+\end{inlean}
+
+The algorithm is not practical. The rest of this subsection describes an idea for a practical one. It is not formalised.
 
 A \emph{transseries} is a formal series of terms $c\,\mathfrak m$ with real coefficients $c$. The $\mathfrak m$ are built
 from $y$, $\exp$ and $\ln$ and are ordered by their growth for $y\to\infty$, for example
@@ -2570,6 +2578,7 @@ Theorem~\ref{thm:words} & \lean{Word.isOne\_iff} & \lean{DecideEq} \\
 Theorem~\ref{thm:negligible} & \lean{AddTree.negl\_of\_cmp} & \lean{DecideAtInfinity} \\
 Theorem~\ref{J} & \lean{FracTree.instDecidableEq}, \lean{Word.cmpAtOne\_spec},
   \lean{AddTree.cmpAtInfty\_spec} & \lean{DecideEq}, \lean{DecideAtOne}, \lean{DecideAtInfinity} \\
+Theorem~\ref{thm:decinfty} (with hypothesis) & \lean{computablePred\_ltAtInfty} & \lean{DecideAtInfinityExp} \\
 Proposition~\ref{prop:smallest} & \lean{FracTree.smallestLt\_add}, \lean{FracTree.smallestLt\_example},
   \lean{FracTree.not\_smallestLt\_example} & \lean{UniformOrder}, \lean{DecideUniform} \\
 Theorem~\ref{thm:uniform} & \lean{FracTree.isCoppiceOrder\_uniformLt}, \lean{SmallestLt.uniformLt},

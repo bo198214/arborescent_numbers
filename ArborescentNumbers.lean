@@ -49,3 +49,8 @@ public import ArborescentNumbers.DecideUniform
 public import ArborescentNumbers.DivisionTree
 public import ArborescentNumbers.CancelledWord
 public import ArborescentNumbers.DivisionOrder
+public import ArborescentNumbers.ComputableRecursion
+public import ArborescentNumbers.ModelTheory.Encoding
+public import ArborescentNumbers.ModelTheory.Decidability
+public import ArborescentNumbers.ModelTheory.Real
+public import ArborescentNumbers.DecideAtInfinityExp

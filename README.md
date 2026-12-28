@@ -25,6 +25,9 @@ What is formalised, with the numbers of the thesis:
   fractional trees. The exact number is not known.
 - The cancellation algorithm for words (Section 5.2) is proved to be correct: two division binary trees are equal if and
   only if their cancelled words are equal. It can be [run](#the-program-arborder), too.
+- The order at infinity is decidable on all fractional trees, *if* the theory of the real numbers with `+`, `·`, `≤` and
+  `exp` is decidable. This condition is an explicit hypothesis of the theorem `computablePred_ltAtInfty`. By a theorem of
+  Macintyre and Wilkie it follows from Schanuel's conjecture; neither of the two is formalised here.
 
 The rest of the thesis is not formalised.
 
@@ -185,12 +188,19 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 | `DecideEq.lean` | Section 5.3.1 | `Word.isOne_iff`, `FracTree.instDecidableEq` |
 | `DecideAtOne.lean` | Def. 44 | `Word.cmpAtOne`, `Word.cmpAtOne_spec` |
 | `DecideAtInfinity.lean` | Def. 17, Prop. 34 | `AddTree.cmpAtInfty`, `AddTree.cmpAtInfty_spec` |
+| `ComputableRecursion.lean` | | `computable₂_of_step`, `CTerm.equivNat` |
+| `ModelTheory/*.lean` | | `Language.orderedExpField`, `Theory.IsDecidable` |
+| `DecideAtInfinityExp.lean` | Def. 18 | `CTerm.realize_ltSentence`, `CTerm.computable_encode_ltSentence`, `computablePred_ltAtInfty` |
 | `UniformOrder.lean` | Def. 43 | `FracTree.UniformLt`, `FracTree.SmallestLt`, `FracTree.UniformIsSmallest` |
 | `SmallestOrder.lean` | Def. 43, Problem 11 | `FracTree.not_uniformIsSmallest`, `FracTree.smallestLt_bracket_four` |
 | `DecideUniform.lean` | | `CTerm.cmpUniform`, `CTerm.cmpUniform_spec`, `FracTree.instDecidableUniformLt` |
 | `DivisionTree.lean` | Def. 21, 23, Problem 12 | `DivTree`, `DivTree.toFun`, `DivTree.toFun_injective`, `DivTree.exists_toFun_iff`, `problem12` |
 | `DivisionOrder.lean` | Problem 14 | `DivTree.LtAtOne`, `DivTree.LtAtInfty`, `DivTree.two_le_encard_orders`, `FracTree.two_le_encard_orders` |
 | `CancelledWord.lean` | Def. 25–27, Prop. 53 | `Word.IsCancelled`, `Word.red_eq_red_iff`, `DivTree.existsUnique_isCancelled`, `DivTree.equivCancelled` |
+
+The three files in `ModelTheory` are copied from [Formal Conjectures](https://github.com/google-deepmind/formal-conjectures)
+(Copyright 2026 The Formal Conjectures Authors, [Apache License 2.0](ArborescentNumbers/ModelTheory/LICENSE)); only the
+imports, a reference to a file name and one deprecated lemma name are changed.
 
 ## Paper
 
