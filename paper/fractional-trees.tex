@@ -1803,7 +1803,7 @@ from $y$, $\exp$ and $\ln$ and are ordered by their growth for $y\to\infty$, for
 $e^{y^2}>e^y>y>\ln y>1>y^{-1}>e^{-y}$. Every transseries other than $0$ has a greatest term, the \emph{leading term},
 and it is called positive if the coefficient of this term is positive. A precise construction is the field of
 logarithmic-exponential series \cite{DMM}. The functions that are definable with $+$, $\cdot$, $<$ and $\exp$ have
-such a series: by \cite[Cor.~3.12]{DMM} their germs at infinity are embedded into this field, and the embedding respects
+such a series: by \cite[(3.11)]{DMM} their germs at infinity are embedded into this field, and the embedding respects
 the field operations, the order, $\exp$ and $\ln$. For every $r\in\F$ the function $\hat r$ is definable in this way, also if $r$
 contains inverses. If $r\ne s$, then $\hat r$ and $\hat s$ are different for large $y$ by Theorems~\ref{A} and~\ref{G}. Hence
 for $r\ne s$
@@ -2467,8 +2467,10 @@ This section relates the theorems of this text to known results. By $\mathbb{P}_
 those functions that are formed without inverses \cite[Section~4]{T}.
 
 \subsection{Laws of exponentiation}
-The identities that hold for exponentiation alone, with the constant $1$, on the positive real numbers follow from
-$(x^y)^z=(x^z)^y$, $1^x=1$ and $x^1=x$. According to \cite[Theorem~30]{Salehi} this is due to Martin \cite{Martin}. If addition and
+The identities that hold for exponentiation alone on the positive real numbers follow from $(x^y)^z=(x^z)^y$. Martin announced
+this for the natural numbers \cite[Theorem~1]{Martin}. Henson and Rubel gave another proof, for the positive real numbers
+\cite[Section~3]{HR}. If the constant $1$ is allowed, it is enough to add $1^x=1$ and $x^1=x$, because with these laws every
+expression can be reduced to $1$ or to an expression without $1$; see also \cite[Theorem~30]{Salehi}. If addition and
 multiplication are added, the usual identities are no longer sufficient, as Wilkie showed in his solution of Tarski's high
 school algebra problem. The survey \cite{BY} describes this subject.
 
@@ -2481,9 +2483,9 @@ Without inverses, the different functions obtained by inserting parentheses into
 \cite{GN,GS}; see also \cite[A000081]{OEIS}. In the thesis this is the isomorphism between the left-commutative binary trees and
 $\mathbb{P}_I$ \cite[Prop.~35]{T}. Theorem~\ref{A} extends it to expressions with inverses.
 
-Operations with $a(bc)=b(ac)$ have also been studied for algebras over a field. They were called left-commutative by
-Dzhumadil'daev and L\"ofwall \cite{DL} and are now known as NAP algebras, after Livernet \cite{Livernet}. The free objects are
-described by rooted trees. In those algebras there is no counterpart of the group multiplication of a coppice.
+Operations with $(ab)c=(ac)b$, which is the left-commutative law for the opposite operation, have also been studied for algebras
+over a field. They are called right-commutative by Dzhumadil'daev and L\"ofwall \cite{DL} and nonassociative permutative (NAP) by
+Livernet \cite{Livernet}. The free objects are described by rooted trees. In those algebras there is no counterpart of the group multiplication of a coppice.
 
 \subsection{Groups with an operator}
 A coppice is the same as a group with an arbitrary map $a\mapsto[a]$, where $[a]=a\oplus1$ and $a\oplus b=[ab\inv]\,b$
@@ -2766,6 +2768,9 @@ Monthly \textbf{80} (1973), 868--876.
 \bibitem{Hardy} G.~H.~Hardy, \emph{Orders of infinity}, Cambridge Tracts in Mathematics and Mathematical Physics \textbf{12},
 Cambridge University Press, 1910.
 
+\bibitem{HR} C.~W.~Henson and L.~A.~Rubel, \emph{Some applications of Nevanlinna theory to mathematical logic: identities of
+exponential functions}, Trans. Amer. Math. Soc. \textbf{282} (1984), 1--32. Correction: \textbf{294} (1986), 381.
+
 \bibitem{K} A.~G.~Khovanski\u\i, \emph{Fewnomials}, Translations of Mathematical Monographs
 \textbf{88}, American Mathematical Society, 1991.
 
@@ -2777,8 +2782,8 @@ Cambridge University Press, 1910.
 \bibitem{MW} A.~Macintyre and A.~J.~Wilkie, \emph{On the decidability of the real exponential field}, in:
 P.~Odifreddi (ed.), Kreiseliana: About and Around Georg Kreisel, A~K~Peters, 1996, 441--467.
 
-\bibitem{Martin} C.~F.~Martin, \emph{Axiomatic bases for equational theories of natural numbers}, Notices Amer. Math. Soc.
-\textbf{19} (1972), 778--779. Abstract; not consulted, cited after \cite{Salehi}.
+\bibitem{Martin} C.~F.~Martin, \emph{Axiomatic bases for equational theories of natural numbers}, preliminary report,
+Abstract 698-E1, Notices Amer. Math. Soc. \textbf{19} (1972), A-778--A-779.
 
 \bibitem{MRTT} T.~S.~Motzkin, H.~Raiffa, G.~L.~Thompson and R.~M.~Thrall, \emph{The double description method}, in:
 Contributions to the Theory of Games II, Annals of Mathematics Studies \textbf{28}, Princeton University Press, 1953,
