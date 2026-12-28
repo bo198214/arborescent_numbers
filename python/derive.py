@@ -3,18 +3,20 @@
 
     python3 derive.py '[2~]~*[2]' '[2~*[2]]'         prints a derivation, or says that none was found
     python3 derive.py ../tests/large-pairs.txt       tries all lines `f ; g ; <` and `f ; g ; >` of a file
+    python3 derive.py --check ../tests/derivations.txt    checks the derivations of a file
 
-The derivations have steps of four kinds.  Here {a1,...,ak} + p is the tree a1 + (... + (ak + p)).
+The derivations have steps of five kinds.  Here {a1,...,ak} + p is the tree a1 + (... + (ak + p)).
 
   sum        {a1,...,ak} + p < {b1,...,bk,...,bn} + q   if p <= q and ai <= bi for i <= k.
              This uses that y < b + y for all b, y (theorem `FracTree.smallestLt_add`).
   cancel     p < q   if c*p < c*q
   inverse    b~ < a~   if a < b
   transitive
+  shift      p < q   if w + p <= v + q and p*w~*v < q    (theorem `IsCoppiceOrder.lt_of_add_le_add`)
 
-The search is a heuristic: if it finds nothing, this does not mean that f < g is false in the smallest
-order.  But each derivation that is found is checked by `check`, which is independent of the search.  For
-f < g to be true it is necessary that `arborder -u` gives `<`.
+The search is a heuristic and does not use `shift`: if it finds nothing, this does not mean that f < g is
+false in the smallest order.  But each derivation that is found is checked by `check`, which is independent
+of the search.  For f < g to be true it is necessary that `arborder -u` gives `<`.
 
 This program is not verified.
 """
@@ -46,6 +48,7 @@ def add(xs, p: Tree) -> Tree:
 #   ("cancel", c)          c*x < c*y
 #   ("inverse",)           y~ < x~
 #   ("transitive", z)      x < z and z < y
+#   ("shift", w, v)        w + x <= v + y and x*w~*v < y
 
 def premises(step):
     """The inequalities that a step uses."""
@@ -57,6 +60,9 @@ def premises(step):
         return [(data[0] * x, data[0] * y)]
     if kind == "inverse":
         return [(~y, ~x)]
+    if kind == "shift":
+        w, v = data
+        return [(a, b) for a, b in [(w + x, v + y), (x * ~w * v, y)] if a is not b]
     return [(x, data[0]), (data[0], y)]
 
 
@@ -65,7 +71,9 @@ def check(steps, f: Tree, g: Tree) -> bool:
     known = set()
     for step in steps:
         (x, y), (kind, *data) = step
-        if kind not in ("sum", "cancel", "inverse", "transitive"):
+        if kind not in ("sum", "cancel", "inverse", "transitive", "shift"):
+            return False
+        if kind == "shift" and x * ~data[0] * data[1] is y:
             return False
         if kind == "sum":
             V, p, W, q = data
@@ -89,11 +97,36 @@ def show(steps) -> str:
             text = " < ".join("{" + ",".join(map(str, U)) + "} + " + str(r) for U, r in ((V, p), (W, q)))
         elif kind == "cancel":
             text = f"cancel {data[0]}"
+        elif kind == "shift":
+            text = f"shift w={data[0]} v={data[1]}"
         else:
             text = kind
         number[x, y] = len(lines) + 1
         lines.append(f"({len(lines) + 1}) {x} < {y}    [{text}{'; ' + used if used else ''}]")
     return "\n".join(lines)
+
+
+def read_derivations(file):
+    """The derivations of a file as pairs (f, g), steps.
+
+    A derivation begins with the line `f < g`.  Then each step x < y is a line `x ; y ; kind ; data ...`.  The trees of
+    a list are separated by blanks.
+    """
+    result = []
+    for line in file:
+        if not line.strip():
+            continue
+        if ";" not in line:
+            f, g = map(parse, line.split("<"))
+            result.append(((f, g), []))
+            continue
+        x, y, kind, *data = (u.strip() for u in line.split(";"))
+        if kind == "sum":
+            data = [[parse(t) for t in u.split()] if i % 2 == 0 else parse(u) for i, u in enumerate(data)]
+        else:
+            data = map(parse, data)
+        result[-1][1].append(((parse(x), parse(y)), (kind, *data)))
+    return result
 
 
 # ---------------------------------------------------------------------------------------------------
@@ -277,7 +310,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--seconds", type=float, default=5, help="limit for each attempt (default 5)")
     parser.add_argument("input", nargs="+", metavar="f g | file")
+    parser.add_argument("--check", action="store_true", help="check the derivations of a file")
     args = parser.parse_args()
+    if args.check:
+        with open(args.input[0]) as file:
+            derivations = read_derivations(file)
+        wrong = [f"{f} < {g}" for (f, g), steps in derivations if not check(steps, f, g)]
+        print(*wrong, f"{len(derivations)} derivations, {len(wrong)} wrong", sep="\n")
+        return 1 if wrong else 0
     if len(args.input) == 2:
         f, g = map(parse, args.input)
         steps = derive(f, g, args.seconds)

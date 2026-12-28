@@ -17,6 +17,10 @@ act on the points `(x, y, w)` of `ℝ³` such that
 
 This action is monotone for the following order of the points: compare `x` and `y`, and if both are equal, compare
 `w`.
+
+We do not know whether `c ⊕ r < c ⊕ s` implies `r < s` in the smallest order.  The restricted
+cancellation laws `IsCoppiceOrder.lt_of_add_le_add` and `IsCoppiceOrder.lt_of_add_le_add_of_lt` are true in each coppice
+order, and `FracTree.smallestLt_bracket_four` is an application of the first one.
 -/
 
 @[expose] public section
@@ -283,6 +287,78 @@ theorem not_smallestLt_crossTree :
 /-- **The uniform order is not the smallest coppice order with `1 < 2`.** -/
 theorem not_uniformIsSmallest : ¬ UniformIsSmallest :=
   fun h => not_smallestLt_crossTree (h _ _ uniformLt_crossTree)
+
+/-- `[1, 2∼] < [h, h∼]` in each linear coppice order with `1 < 2`, because `1 ≤ h` or `h ≤ 1`.  So the smallest order is
+not the intersection of the linear ones. -/
+theorem crossTree_of_isLinearCoppiceOrder {R : FracTree → FracTree → Prop} (hR : IsLinearCoppiceOrder R)
+    (h12 : R 1 (1 + 1)) : R (1 + ((1 + 1)⁻¹ + 1)) (crossTree + (crossTree⁻¹ + 1)) := by
+  have hO := hR.toIsCoppiceOrder
+  have h1 := inv_two_smallestLt_crossTree.1 R hO h12
+  have h2 := inv_two_smallestLt_crossTree.2 R hO h12
+  rcases hR.trichotomous 1 crossTree with h | h | h
+  · exact hO.trans _ _ _ (hO.add_right _ _ _ h) (hO.add_left _ _ _ (hO.add_right _ _ _ h2))
+  · rw [← h] at h2 ⊢
+    exact hO.add_left _ _ _ (hO.add_right _ _ _ h2)
+  · have h3 : R 1 crossTree⁻¹ := by simpa using hO.mul_left crossTree⁻¹ _ _ h
+    rw [LcCoppice.add_left_comm]
+    exact hO.trans _ _ _ (hO.add_right _ _ _ h1) (hO.add_left _ _ _ (hO.add_right _ _ _ h3))
+
+/-- With `a = 2∼ [1, 4]` and `b = 2∼ (a ⊕ 2)` we have `[4] < [a, b]` in the smallest order.  Here `1 ⊕ [4] < 1 ⊕ [a, b]`
+is easy, but this does not help, because it is not known whether summands can be cancelled in the smallest order.  The
+proof uses `z = a ⊕ (2 p ⊕ p)` with `p = 4∼ a`.  Then `[4] < z < [2, a] < [a, b]`. -/
+theorem smallestLt_bracket_four :
+    let t : FracTree := 1 + 1
+    let a := t⁻¹ * (1 + (t * t + 1))
+    let b := t⁻¹ * (a + t)
+    SmallestLt (t * t + 1) (a + (b + 1)) := by
+  intro t a b
+  have hO := isCoppiceOrder_smallestLt
+  have h12 : SmallestLt 1 t := one_smallestLt_two
+  have h24 : SmallestLt t (t * t) := by simpa using hO.mul_right t _ _ h12
+  have htt : ∀ x : FracTree, t * x = x + x := fun x => by rw [add_mul, one_mul]
+  have h2a : SmallestLt t a := by
+    have : SmallestLt (t * t) (1 + (t * t + 1)) := by
+      nth_rw 1 [htt t]
+      change SmallestLt (t + (1 + 1)) _
+      rw [LcCoppice.add_left_comm]
+      exact hO.add_left _ _ _ (hO.add_right _ _ _ h24)
+    simpa [a, mul_assoc] using hO.mul_left t⁻¹ _ _ this
+  have h1t : SmallestLt 1 (t + 1) := hO.trans _ _ _ h12 (hO.add_right _ _ _ h12)
+  have ha4 : SmallestLt a (t * t) := by
+    have : SmallestLt (1 + (t * t + 1)) (t * (t * t)) := by
+      rw [htt (t * t)]
+      nth_rw 3 [htt t]
+      change SmallestLt _ (t * t + (t + (1 + 1)))
+      rw [LcCoppice.add_left_comm t, LcCoppice.add_left_comm (t * t) 1]
+      exact hO.add_left _ _ _ (hO.add_left _ _ _ h1t)
+    simpa [a, mul_assoc] using hO.mul_left t⁻¹ _ _ this
+  have h2b : SmallestLt t b := by
+    have : SmallestLt (t * t) (a + t) := by
+      rw [htt t]; exact hO.add_right _ _ _ h2a
+    simpa [b, mul_assoc] using hO.mul_left t⁻¹ _ _ this
+  obtain ⟨p, hp⟩ : ∃ p, a = t * t * p := ⟨(t * t)⁻¹ * a, (mul_inv_cancel_left _ _).symm⟩
+  have hp1 : SmallestLt p 1 := by
+    have := hO.mul_left (t * t)⁻¹ _ _ ha4
+    rwa [hp, inv_mul_cancel_left, inv_mul_cancel] at this
+  -- `[4] < z`
+  have h1 : SmallestLt (t * t + 1) (a + (t * p + p)) := by
+    refine hO.lt_of_add_le_add (w := 1) (v := p) (.inl ?_) ?_
+    · symm
+      have h3 : t * a = 1 + (t * t + 1) := by simp [a]
+      rw [← h3, htt a]
+      nth_rw 3 [hp]
+      rw [mul_assoc, htt (t * p)]
+      nth_rw 3 [htt p]
+      rw [LcCoppice.add_left_comm p a, LcCoppice.add_left_comm p (t * p)]
+    · rw [inv_one, one_mul, add_mul, one_mul, ← hp]
+      refine hO.add_left _ _ _ ?_
+      have := hO.mul_right p _ _ h1t
+      rwa [add_mul, one_mul] at this
+  -- `z < [2, a]`
+  have h2 : SmallestLt (a + (t * p + p)) (a + (t + 1)) := by
+    refine hO.add_left _ _ _ (hO.trans _ _ _ (hO.add_left _ _ _ hp1) (hO.add_right _ _ _ ?_))
+    simpa using hO.mul_left t _ _ hp1
+  exact hO.trans _ _ _ h1 (hO.trans _ _ _ h2 (hO.add_left _ _ _ (hO.add_right _ _ _ h2b)))
 
 end FracTree
 

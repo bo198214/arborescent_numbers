@@ -87,13 +87,14 @@ Its tests are in `python/test_arborder.py` and need `mpmath`.
 
 ## Test data for the uniform order
 
-Each line in the files of the folder `tests` has the form `f ; g ; result`.
+Each line in the files `*-pairs.txt` of the folder `tests` has the form `f ; g ; result`.
 
 | File | Pairs |
 |---|---|
 | `small-pairs.txt` | all 7750 pairs of the 125 smallest trees |
 | `large-pairs.txt` | 1828 random pairs of larger trees |
-| `open-pairs.txt` | the 28 of these pairs with `f < g` in the uniform order for which no derivation in the smallest order is known |
+| `open-pairs.txt` | the 12 of these pairs with `f < g` in the uniform order for which no derivation in the smallest order is known |
+| `derivations.txt` | derivations in the smallest order for 16 large pairs for which `derive.py` finds none; the format is described in `derive.py` |
 
 Compare the results with the program `arborder` (about 80 of the large pairs are not finished within 2 seconds):
 
@@ -118,6 +119,12 @@ python3 python/derive.py '[2~]~*[2]' '[2~*[2]]'
 python3 python/derive.py tests/small-pairs.txt
 ```
 
+Check the stored derivations:
+
+```bash
+python3 python/derive.py --check tests/derivations.txt
+```
+
 ## Files
 
 All names are in the namespace `Arborescent`. The files are in the folder `ArborescentNumbers`. The thesis' `x ⊕ y` is
@@ -136,7 +143,7 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 | `ExtendDerivation.lean`, `Exponential.lean`, `Ax.lean` | | `algebraicIndependent_of_exp` |
 | `FormalSeries.lean`, `ExpIndependence.lean`, `ClosedSet.lean` | | `TSeries`, `linearIndependent_expS`, `FracTree.injective_formal` |
 | `Expansion.lean`, `MainTheorem.lean` | Conj. 16 | `HasExpansion`, `conjecture16` |
-| `CoppiceOrder.lean` | Def. 40, Conj. 4, 13 | `IsLinearCoppiceOrder`, `Conjecture13`, `Conjecture4` |
+| `CoppiceOrder.lean` | Def. 40, Conj. 4, 13 | `IsLinearCoppiceOrder`, `IsCoppiceOrder.lt_of_add_le_add`, `Conjecture13`, `Conjecture4` |
 | `OrderAtOne.lean` | Def. 44, Prop. 126, Conj. 4, 13 | `LtAtOne`, `conjecture13`, `conjecture4` |
 | `SlopeSeries.lean`, `SlopeFaithful.lean` | | `SlopeSeries`, `FracTree.toSlope_injective` |
 | `SlopeTopology.lean` | Def. 41, Section 8 | `SlopeSeries.completeSpace_bilateral` |
@@ -157,7 +164,7 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 | `DecideAtOne.lean` | Def. 44 | `Word.cmpAtOne`, `Word.cmpAtOne_spec` |
 | `DecideAtInfinity.lean` | Def. 17, Prop. 34 | `AddTree.cmpAtInfty`, `AddTree.cmpAtInfty_spec` |
 | `UniformOrder.lean` | Def. 43 | `FracTree.UniformLt`, `FracTree.SmallestLt`, `FracTree.UniformIsSmallest` |
-| `SmallestOrder.lean` | Def. 43, Problem 11 | `FracTree.not_uniformIsSmallest` |
+| `SmallestOrder.lean` | Def. 43, Problem 11 | `FracTree.not_uniformIsSmallest`, `FracTree.smallestLt_bracket_four` |
 | `DecideUniform.lean` | | `CTerm.cmpUniform`, `CTerm.cmpUniform_spec`, `FracTree.instDecidableUniformLt` |
 
 ## Paper

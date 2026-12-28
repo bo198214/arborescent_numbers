@@ -49,6 +49,42 @@ theorem IsCoppiceOrder.pow {r : X → X → Prop} (h : IsCoppiceOrder r) {a b : 
     rw [pow_succ a, pow_succ b]
     exact h.trans _ _ _ (h.mul_right a _ _ ih) (h.mul_left _ _ _ hab)
 
+/-- A restricted cancellation law.  From `w ⊕ a ≤ v ⊕ b` we get `a < b` if we already know the weaker inequality
+`a (w∼ v) < b`.  (It is weaker if `v < w`; for `v = w` the law is trivial.) -/
+theorem IsCoppiceOrder.lt_of_add_le_add {R : X → X → Prop} (hR : IsCoppiceOrder R) {v w a b : X}
+    (h : w + a = v + b ∨ R (w + a) (v + b)) (h' : R (a * (w⁻¹ * v)) b) : R a b := by
+  have h1 : R (v * b⁻¹) (w * a⁻¹) := by
+    have := hR.mul_left (w * a⁻¹) _ _ (hR.mul_right b⁻¹ _ _ h')
+    simpa [mul_assoc] using this
+  have h2 : R ((v * b⁻¹ + 1) * a) (w + a) := by
+    have := hR.mul_right a _ _ (hR.add_right 1 _ _ h1)
+    rwa [add_mul (w * a⁻¹), inv_mul_cancel_right, one_mul] at this
+  have h3 : v + b = (v * b⁻¹ + 1) * b := by rw [add_mul, inv_mul_cancel_right, one_mul]
+  have h4 : R ((v * b⁻¹ + 1) * a) ((v * b⁻¹ + 1) * b) := by
+    rw [← h3]
+    exact h.elim (fun h => h ▸ h2) (hR.trans _ _ _ h2)
+  simpa using hR.mul_left (v * b⁻¹ + 1)⁻¹ _ _ h4
+
+/-- Summands can be cancelled if there is some slack: from `w ⊕ a ≤ v ⊕ b` with `v < w` we get `a < b`, if
+`a (w∼ v) ^ n < b` for some `n`. -/
+theorem IsCoppiceOrder.lt_of_add_le_add_of_lt {R : X → X → Prop} (hR : IsCoppiceOrder R) {v w a b : X}
+    (h : w + a = v + b ∨ R (w + a) (v + b)) (hvw : R v w) (n : ℕ) (h' : R (a * (w⁻¹ * v) ^ n) b) : R a b := by
+  have hu : R (w⁻¹ * v) 1 := by simpa using hR.mul_left w⁻¹ _ _ hvw
+  have hpow : ∀ n, a * (w⁻¹ * v) ^ n = a ∨ R (a * (w⁻¹ * v) ^ n) a := fun n => by
+    induction n with
+    | zero => simp
+    | succ n ih =>
+      have h1 := hR.mul_left (a * (w⁻¹ * v) ^ n) _ _ hu
+      rw [mul_one, mul_assoc, ← pow_succ] at h1
+      exact .inr (ih.elim (fun h => by rwa [h] at h1) (hR.trans _ _ _ h1))
+  induction n with
+  | zero => simpa using h'
+  | succ n ih =>
+    refine ih (hR.lt_of_add_le_add (v := v) (w := w) ?_ (by rwa [mul_assoc, ← pow_succ]))
+    rcases hpow n with h1 | h1
+    · rwa [h1]
+    · exact .inr (h.elim (fun h => h ▸ hR.add_left w _ _ h1) (hR.trans _ _ _ (hR.add_left w _ _ h1)))
+
 /-- With a linear coppice order, powers are injective. -/
 theorem IsLinearCoppiceOrder.pow_injective {r : X → X → Prop} (h : IsLinearCoppiceOrder r)
     {n : ℕ} (hn : 1 ≤ n) : Function.Injective fun x : X => x ^ n := by

@@ -2006,30 +2006,68 @@ increments $(g_1,\dots,g_k)\ne0$ that belong to the elements of $A$ and of $B$ a
 \emph{not} formalised.
 \end{remark}
 
+\begin{remark}
+In a \emph{linear} coppice order with $1<2$ the inequality $[1,2\inv]<[h,h\inv]$ is true, because there $1\le h$ or $1\le h\inv$. So the smallest coppice order is
+not the intersection of the linear ones.
+\end{remark}
+
 \subsection{How different are the two orders?}
 If $r$ and $s$ are not comparable in $<_u$, then they are not comparable in $<_{\min}$. If $r<_us$, one can search for a derivation of
 $r<_{\min}s$ from the rules of a coppice order and $1<2$.
 \begin{itemize}
 \item Of the 7750 pairs of small trees 1299 are not comparable. For all other 6451 pairs a program found a derivation. So here the two
 orders agree. An example is Proposition~\ref{prop:smallest}(2).
-\item Of 1828 random pairs of larger trees 2 are equal, 557 are not comparable, and for 1241 a derivation was found. For the other 28 pairs $r<_us$ or
-$s<_ur$ holds, but the search found no derivation. One of them is $[[1,2]\inv3]\inv[2]<_u[2\inv[3]]$. Whether these
-inequalities hold in $<_{\min}$ is not known. The method of Theorem~\ref{thm:different} with two functions does not decide it.
+\item Of 1828 random pairs of larger trees 2 are equal, 557 are not comparable, and for 1257 a derivation was found. Some of them use
+Proposition~\ref{prop:slack}. For the other 12 pairs $r<_us$ or $s<_ur$ holds, but the search found no derivation. One of them is
+$[2\inv[2,2]]<_u[2\inv[3],[2\inv3]]$. Whether these inequalities hold in $<_{\min}$ is not known. The method of Theorem~\ref{thm:different} with two
+functions does not decide it.
 \end{itemize}
-The derivations were found by an unverified program, which also checks each step of them. For the larger trees the order $<_u$ was computed
-with the solver Z3; for 26 of the 28 pairs the verified program gives the same result, and for the other two it was stopped after 45 seconds.
-The pairs and the programs are in the folders \lean{tests} and \lean{python} of the project. This experiment is
+The derivations were found by unverified programs, which also check each step of them. For the larger trees the order $<_u$ was computed
+with the solver Z3; for 11 of the 12 pairs the verified program gives the same result, and for the other one it was stopped after 45 seconds.
+The pairs and the programs are in the folders \lean{tests} and \lean{python} of the project. For 16 of the larger pairs the derivations were
+found by a larger search; this program is not in the project, but the derivations are, and they can be checked there. This experiment is
 \emph{not} formalised.
 
 \subsection{Cancellation in the smallest order}\label{sec:cancelmin}
-By Theorem~\ref{thm:uniform}(4) summands can be cancelled in $<_u$. Does $c\oplus r<_{\min}c\oplus s$ imply $r<_{\min}s$? This is open. A
-test case is the following. Let $4=2\cdot2$, $a=2\inv[1,4]$ and $b=2\inv(a\oplus2)$. Then $a\oplus a=1\oplus[4]$ and $b\oplus b=a\oplus2$. In the smallest order
-we have $2<a<4$, so $2<b$ and $a<4=2\oplus2<b\oplus2$. Therefore
+By Theorem~\ref{thm:uniform}(4) summands can be cancelled in $<_u$, and this is also clear in each linear coppice order. Does
+$c\oplus r<_{\min}c\oplus s$ imply $r<_{\min}s$? This is open. But summands can be cancelled if there is some slack.
+
+\begin{proposition}\label{prop:slack}
+Let $<$ be a coppice order and $w\oplus r\le v\oplus s$.
+\begin{enumerate}
+\item If $r\,(w\inv v)<s$, then $r<s$.
+\item If $v<w$ and $r\,(w\inv v)^n<s$ for some $n$, then $r<s$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(1) From $r\,w\inv v<s$ we get $v\,s\inv<w\,r\inv$. Therefore
+\[
+  [v\,s\inv]\,r<[w\,r\inv]\,r=w\oplus r\le v\oplus s=[v\,s\inv]\,s,
+\]
+and we multiply by $[v\,s\inv]\inv$. (2) Let $u=w\inv v$. Then $u<1$ and $r u^k\le r$, so $w\oplus r u^k\le v\oplus s$ for each $k$. By (1)
+$r u^{k+1}<s$ implies $r u^k<s$. After $n$ steps we have $r<s$.
+\end{proof}
+
+For $v=w$ the proposition says nothing. It is useful if a tree has two different decompositions $w\oplus r=v\oplus s$. An example is the following. Let
+$4=2\cdot2$, $a=2\inv[1,4]$ and $b=2\inv(a\oplus2)$. Then $a\oplus a=1\oplus[4]$ and $b\oplus b=a\oplus2$. In the smallest order we have $2<a<4$, so $2<b$
+and $a<4=2\oplus2<b\oplus2$. Therefore
 \[
   1\oplus[4]=a\oplus a<_{\min}a\oplus(b\oplus2)=1\oplus[a,b].
 \]
-But the search found no derivation of $[4]<_{\min}[a,b]$. The orders in the proof of Theorem~\ref{thm:different} cannot refute this inequality,
-because in these orders summands can be cancelled.
+Is $[4]<_{\min}[a,b]$? A direct comparison fails, because $a<4$ and $b<4$.
+
+\begin{proposition}\label{prop:four}
+$[4]<_{\min}[2,a]<_{\min}[a,b]$.
+\end{proposition}
+
+\begin{proof}
+The second inequality follows from $2<b$. For the first one let $p=4\inv a$. Then $p<1$ and $a=4p=2p\oplus(p\oplus p)$. Let $z=a\oplus(2p\oplus p)=[4,2]\,p$. We have
+\[
+  1\oplus[4]=a\oplus a=a\oplus\bigl(2p\oplus(p\oplus p)\bigr)=p\oplus z\quad\text{and}\quad[4]\,p<[4,2]\,p=z.
+\]
+So $[4]<z$ by Proposition~\ref{prop:slack}(1) with $w=1$ and $v=p$. Finally $z=a\oplus(2p\oplus p)<a\oplus(2\oplus1)=[2,a]$.
+\end{proof}
 
 \begin{inlean}
 The files are \lean{UniformOrder}, \lean{SmallestOrder} and \lean{DecideUniform}; the program is \lean{Algorithm/Uniform}. The functions $g$ are the elements of
@@ -2041,7 +2079,7 @@ def SmallestLt (r s : FracTree) : Prop :=
   ∀ R : FracTree → FracTree → Prop, IsCoppiceOrder R → R 1 (1 + 1) → R r s
 \end{leancode}
 Theorem~\ref{thm:different} is in the file \lean{SmallestOrder}; the points $P$ are the type \lean{Twist.Pt}, and the coppice order is
-\lean{Twist.Lt}. The algorithm is \lean{CTerm.cmpUniform}, and its correctness is
+\lean{Twist.Lt}. Proposition~\ref{prop:slack} is true in each coppice and is in the file \lean{CoppiceOrder}. The algorithm is \lean{CTerm.cmpUniform}, and its correctness is
 \lean{CTerm.cmpUniform\_spec}. That it ends is clear in Lean, because every function without the keyword \lean{partial} ends. The result is the
 instance \lean{FracTree.instDecidableUniformLt}. Proposition~\ref{prop:smallest}(3) is proved by running the algorithm in Lean.
 \end{inlean}
@@ -2167,7 +2205,10 @@ Theorem~\ref{thm:uniform} & \lean{FracTree.isCoppiceOrder\_uniformLt}, \lean{Sma
   \lean{eq\_of\_forall\_fn\_eq}, \lean{uniformLt\_add\_left\_iff}, \lean{uniformLt\_add\_right\_iff} & \lean{UniformOrder} \\
 Lemma~\ref{lem:interpolation} & \lean{Model.exists\_eq} & \lean{UniformOrder} \\
 Theorem~\ref{thm:different} & \lean{FracTree.uniformLt\_crossTree}, \lean{FracTree.not\_smallestLt\_crossTree},
-  \lean{FracTree.not\_uniformIsSmallest} & \lean{SmallestOrder} \\
+  \lean{FracTree.not\_uniformIsSmallest}, \lean{crossTree\_of\_isLinearCoppiceOrder} & \lean{SmallestOrder} \\
+Proposition~\ref{prop:slack} & \lean{IsCoppiceOrder.lt\_of\_add\_le\_add},
+  \lean{IsCoppiceOrder.lt\_of\_add\_le\_add\_of\_lt} & \lean{CoppiceOrder} \\
+Proposition~\ref{prop:four} & \lean{FracTree.smallestLt\_bracket\_four} & \lean{SmallestOrder} \\
 Lemma~\ref{lem:cut} & \lean{Uniform.mem\_cone\_cut\_nonneg}, \lean{Uniform.mem\_cone\_cut\_eq} & \lean{DecideUniform} \\
 Lemma~\ref{lem:prune} & \lean{Uniform.cone\_prune} & \lean{DecideUniform} \\
 Theorem~\ref{U} & \lean{CTerm.cmpUniform\_spec}, \lean{FracTree.instDecidableUniformLt} & \lean{DecideUniform} \\
