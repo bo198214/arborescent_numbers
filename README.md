@@ -18,6 +18,10 @@ What is formalised, with the numbers of the thesis:
   fractional trees are proved to be correct and can be [run](#the-program-arborder).
 - The uniform order, which contains the smallest coppice order with `1 < 2`, is proved to be decidable. The two orders
   are proved to be different, so this does not solve Problem 11.
+- The division binary trees (Definition 23, the initial coppice) are proved to be isomorphic to the functions on
+  `ℝ_{>1}` that are generated from `id` by the operation `x ⊕ y = y ^ (y ^ x)`, composition and inversion. As a
+  consequence they have a linear coppice order, which solves Problem 12. This is not in the paper yet; the proof is
+  explained at the beginning of [`DivisionTree.lean`](ArborescentNumbers/DivisionTree.lean).
 
 The rest of the thesis is not formalised.
 
@@ -167,6 +171,7 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 | `UniformOrder.lean` | Def. 43 | `FracTree.UniformLt`, `FracTree.SmallestLt`, `FracTree.UniformIsSmallest` |
 | `SmallestOrder.lean` | Def. 43, Problem 11 | `FracTree.not_uniformIsSmallest`, `FracTree.smallestLt_bracket_four` |
 | `DecideUniform.lean` | | `CTerm.cmpUniform`, `CTerm.cmpUniform_spec`, `FracTree.instDecidableUniformLt` |
+| `DivisionTree.lean` | Def. 21, 23, Problem 12 | `DivTree`, `DivTree.toFun`, `DivTree.toFun_injective`, `DivTree.exists_toFun_iff`, `problem12` |
 
 ## Paper
 

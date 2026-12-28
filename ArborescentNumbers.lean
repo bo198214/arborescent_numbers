@@ -46,3 +46,4 @@ public import ArborescentNumbers.DecideAtInfinity
 public import ArborescentNumbers.UniformOrder
 public import ArborescentNumbers.SmallestOrder
 public import ArborescentNumbers.DecideUniform
+public import ArborescentNumbers.DivisionTree
