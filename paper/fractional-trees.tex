@@ -285,8 +285,8 @@ sizes, which are quotients of odd numbers, shows which elements can be equal.
 Lean~\cite{Lean4} guarantees that each theorem follows from the definitions. The project is based on
 the library Mathlib~\cite{mathlib}, contains no unproved assumptions (\lean{sorry}), and uses only the
 standard axioms of Lean (\lean{propext}, \lean{Classical.choice}, \lean{Quot.sound}). All theorems,
-propositions and lemmas of this text are formalised; the remarks, the motivations and the discussion
-in Section~\ref{sec:questions} are not.
+propositions and lemmas of this text are formalised; the remarks, the motivations and the discussions
+in Sections~\ref{sec:transseries} and~\ref{sec:questions} are not.
 
 What Lean cannot know is whether the definitions express what is meant. This remains to be checked by
 the reader, and it needs only a few definitions. The most important ones are shown in the boxes of
@@ -1767,45 +1767,89 @@ trees without inverses are the terms of the type \lean{AddTree}, Theorem~\ref{th
 instead of the difference of the multisets.
 \end{inlean}
 
-\subsection{The order at infinity for all trees}\label{sec:bound}
-Let $r,s\in\F$ with $r\ne s$. By Theorem~\ref{G} the functions $\hat r$ and $\hat s$ have only finitely many
-common values. So there is a number $N$ such that $\hat r(y)\ne\hat s(y)$ for all $y\ge N$. We call such an $N$ a
-\emph{bound} for $r$ and $s$. By continuity, $r<_\infty s$ if and only if $\hat r(N)<\hat s(N)$.
+\subsection{The order at infinity and transseries}\label{sec:transseries}
+This subsection describes an idea how the order $<_\infty$ could be computed for all trees. It does not contain an
+algorithm, and nothing in it is formalised.
 
-\begin{theorem}\label{thm:bound}
-\begin{enumerate}
-\item If a bound can be computed for all $r\ne s$ in $\F$, then $<_\infty$ is decidable.
-\item There is an algorithm that searches for given $r\ne s$ in $\F$ a bound $N\in\N$ and the answer to the question
-whether $r<_\infty s$. If it stops, then the result is correct. If Schanuel's conjecture is true for real numbers,
-then it always stops.
-\end{enumerate}
-\end{theorem}
+A \emph{transseries} is a formal series of terms $c\,\mathfrak m$ with real coefficients $c$. The $\mathfrak m$ are built
+from $y$, $\exp$ and $\ln$ and are ordered by their growth for $y\to\infty$, for example
+$e^{y^2}>e^y>y>\ln y>1>y^{-1}>e^{-y}$. Every transseries other than $0$ has a greatest term, the \emph{leading term},
+and it is called positive if the coefficient of this term is positive. A precise construction is the field of
+logarithmic-exponential series \cite{DMM}. The functions that are definable with $+$, $\cdot$, $<$ and $\exp$ have
+such a series: by \cite[Cor.~3.12]{DMM} their germs at infinity are embedded into this field, and the embedding respects
+the field operations, the order, $\exp$ and $\ln$. For every $r\in\F$ the function $\hat r$ is definable in this way, also if $r$
+contains inverses. If $r\ne s$, then $\hat r$ and $\hat s$ are different for large $y$ by Theorems~\ref{A} and~\ref{G}. Hence
+for $r\ne s$
+\begin{equation}\label{eq:leading}
+  r<_\infty s\iff\text{the leading coefficient of the transseries of }\hat s-\hat r\text{ is positive.}
+\end{equation}
+So the transseries contain the full information about $<_\infty$. The question is whether one can compute the leading
+coefficient.
 
-\begin{proof}
-(1) The equality $r=s$ is decidable. If $r\ne s$, we compute a bound $N$ and enclose the numbers $\hat r(N)$ and
-$\hat s(N)$ in smaller and smaller intervals; inverse functions are computed by bisection. The two numbers are
-different, so the intervals are disjoint after finitely many steps.
+\subsubsection*{A first comparison}
+Often no series is needed. The group $\Z$ with the addition $a\oplus b=\max(a+1,b)$ is a left-commutative coppice. Let
+$\lambda\colon\F\to\Z$ be the canonical homomorphism, so
+\[
+  \lambda(1)=0,\qquad\lambda(rs)=\lambda(r)+\lambda(s),\qquad\lambda(r\inv)=-\lambda(r),\qquad
+  \lambda(r\oplus s)=\max(\lambda(r)+1,\lambda(s)).
+\]
+If $\lambda(r)<\lambda(s)$, then $r<_\infty s$. To see this, let $\ln_k$ be the $k$-fold iterated logarithm. By induction on
+trees, $\ln_k\hat r(y)\sim\ln_{k-\lambda(r)}y$ for $y\to\infty$ and all sufficiently large $k$. For products and inverses
+this is clear. For $r\oplus s$ we have $\ln(\hat s\,e^{\hat r})=\hat r+\ln\hat s$, which lies between
+$\max(\hat r,\ln\hat s)$ and $2\max(\hat r,\ln\hat s)$ for large $y$, and the factor $2$ is negligible after taking the logarithm again.
 
-(2) The functions $\hat r$ and $\hat s$ are definable with $+$, $\cdot$, $<$ and $\exp$. For $N\in\N$ let $\alpha_N$ be
-the sentence $\forall y\ge N\;\hat r(y)<\hat s(y)$ and $\beta_N$ the sentence $\forall y\ge N\;\hat s(y)<\hat r(y)$. Let
-$T$ be the following theory: the axioms of ordered fields, the axioms $\exp'=\exp$ and $\exp(0)=1$, and for every
-formula the axiom that the set defined by it has a least upper bound if it is nonempty and bounded. These axioms can be
-enumerated. The algorithm enumerates all proofs from $T$ until it finds a proof of one of the sentences $\alpha_N$,
-$\beta_N$. All axioms are true in $\R$, hence so is the sentence that was found. This does not depend on Schanuel's
-conjecture. If the conjecture is true for real numbers, then $T$ is complete \cite[Thm.~14.4]{BG}, so every sentence that
-is true in $\R$ has a proof. One of the sentences $\alpha_N$, $\beta_N$ is true, so the algorithm stops.
-\end{proof}
+\subsubsection*{Two examples}
+(a) Let $f=[1]\inv[1,1]$. The thesis uses this function to show that the greatest elements of two brackets do not decide
+the order if there are inverses \cite[Section~7.1]{T}: we have $1<f$, but $[f]<_\infty[1,1]$. The transseries shows the reason.
+From $\ln\hat f+\hat f=\ln y+2y$ we get
+\[
+  \hat f(y)=2y-\ln2+\frac{\ln2}{2y}+\cdots.
+\]
+To compare $[f]$ with $[1,1]$ we have to compare $\hat f$ with $y+y$. The leading terms cancel, and $-\ln2$ decides.
 
-Schanuel's conjecture says that the field $\Q(z_1,\dots,z_n,e^{z_1},\dots,e^{z_n})$ has the transcendence degree at least
-$n$ if $z_1,\dots,z_n$ are linearly independent over $\Q$. That the theory of the real numbers with $\exp$ is decidable
-under this assumption is a theorem of Macintyre and Wilkie \cite{MW}. In December 2026 OpenAI published a proof of the
-conjecture that is formalised in Lean; the formal proof was checked independently \cite{S}. With this proof
-Theorem~\ref{thm:bound} says that $<_\infty$ is decidable on $\F$.
+(b) For $n\ge1$ let $u_n=[2]\inv[2,\dots,2]$ with $n$ numerators. With $p(y)=y\,e^y$ the equation $[2]\,u_n=[2,\dots,2]$
+becomes
+\begin{equation}\label{eq:un}
+  p(\hat u_n)=n\,p(y)-\ln\frac{\hat u_n}y.
+\end{equation}
+The last term is small. Without it we would get the function $q_n=p^{-1}(n\,p(y))=y+\ln n-\frac{\ln n}y+\cdots$, and the
+difference $\hat u_n-q_n$ is smaller than $e^{-y}$. Since $q_m\circ q_n=q_{mn}$, the series of $u_2u_3$, $u_3u_2$ and
+$u_6$ coincide in \emph{all} powers of $1/y$. Nevertheless the three trees are different. From \eqref{eq:un} we get
+\[
+  p(\hat u_m\circ\hat u_n)-p(\hat u_{mn})
+  =-(m-1)\ln\frac{\hat u_n}y-\ln\frac{\hat u_m\circ\hat u_n}{\hat u_{mn}}\sim-\frac{(m-1)\ln n}y
+\]
+for $m,n\ge2$, and division by $p'(\hat u_{mn})\sim mn\,y\,e^y$ yields
+\[
+  \hat u_m\circ\hat u_n-\hat u_{mn}\sim-\frac{(m-1)\ln n}{mn}\,y^{-2}e^{-y}.
+\]
+As $2\ln2>\ln3$, it follows that $u_3u_2<_\infty u_2u_3<_\infty u_6$. An expansion in powers of $1/y$ would never find this out.
 
-Constants are the reason why the conjecture is used here. A sum $D$ of functions $\pm\hat a$ can tend to a constant. For example
-$u=[2]\inv[2,2]$ is greater than $1$, but $\hat u(y)-y$ tends to $\ln2$. If $D(y)=c-\frac ky+\cdots$ with $c,k>0$, then $D$ has a
-zero near $k/c$ when $c$ is small. So a bound must contain a lower bound for $c$, and one has to know whether $c=0$.
-Khovanski\u\i's theorem only gives a bound for the number of the zeros. Theorem~\ref{thm:bound} is \emph{not} formalised.
+\subsubsection*{Coefficients that vanish}
+To find a leading term one has to know which coefficients are $0$. This is the main problem, and it has two sides.
+
+First, the coefficients are real numbers like $\ln6-\ln2-\ln3$. By computing with intervals one can recognise that such a
+number is not $0$, but not that it is $0$. Richardson \cite{R} has a procedure for numbers of this kind that always
+ends if Schanuel's conjecture is true. The conjecture says that the field
+$\Q(z_1,\dots,z_n,e^{z_1},\dots,e^{z_n})$ has the transcendence degree at least $n$ if $z_1,\dots,z_n$ are linearly
+independent over $\Q$.
+
+Second, infinitely many coefficients can vanish. In example (b) one has to see that all coefficients of powers of $1/y$
+are $0$ before one can go on to the terms with $e^{-y}$. In other words, the coefficient of a power of $e^{-y}$ is itself a
+series in $1/y$, and one has to decide whether this series is $0$. In the example this follows from
+$q_m\circ q_n=q_{mn}$; in general one needs a method for it.
+
+The algorithm for the equality in $\F$ does not solve this problem. If $r\ne s$, it says that some coefficient of the series of
+$\hat s-\hat r$ is not $0$, but not which one. In the example the functions $q_n$ with $n\ge2$ are not even of the form $\hat r$
+with $r\in\F$, because $q_n(y)\sim n\,y$ for $y\to0$.
+
+For the inverse function of a function that is composed of $\exp$, $\ln$ and field operations there is an algorithm by
+Salvy and Shackell that computes such expansions \cite{SS}. In $\F$ inverses can be nested arbitrarily. We do not know
+whether the methods can be extended to an algorithm for $<_\infty$ on $\F$.
+
+If Schanuel's conjecture is true, then $<_\infty$ is decidable for a general reason: by a theorem of Macintyre and
+Wilkie \cite{MW} the theory of the real numbers with $\exp$ is then decidable, and $r<_\infty s$ is a statement of this
+theory. But this does not give a practical algorithm.
 
 \section{The smallest order}\label{sec:smallest}
 
@@ -2435,8 +2479,9 @@ Wilkie \cite{W} that the real exponential field is o-minimal, which says much mo
 of $\R$ that is definable with $+$, $\cdot$, $<$ and $\exp$, also with quantifiers, is a finite union of
 points and intervals. We do not need this, and it is \emph{not} formalised.
 
-\item \emph{A practical algorithm for the order at infinity.} The algorithm of Theorem~\ref{thm:bound}(2) enumerates
-proofs and is not practical. Is there a practical one?
+\item \emph{An algorithm for the order at infinity.} Is $<_\infty$ decidable on $\F$ without further assumptions, and is there a
+practical algorithm? By \eqref{eq:leading} it would be sufficient to compute the leading coefficients of transseries. For
+this one has to recognise coefficients that are $0$ (Section~\ref{sec:transseries}).
 
 \item \emph{The smallest order.} Is the smallest coppice order on $\F$ with $1<2$ decidable (Problem~11 of \cite{T})? By
 Theorem~\ref{thm:different} it is not the uniform order. Can summands be cancelled in it (Section~\ref{sec:cancelmin})?
@@ -2542,8 +2587,8 @@ Theorem~\ref{thm:cancelled} & \lean{Word.red\_eq\_red\_iff}, \lean{DivTree.exist
 
 \bibitem{Ax} J.~Ax, \emph{On Schanuel's conjectures}, Ann. of Math. (2) \textbf{93} (1971), 252--268.
 
-\bibitem{BG} A.~Berarducci and F.~Gallinaro, \emph{On the elementary theory of the real exponential field},
-preprint, 2026, arXiv:2603.08365.
+\bibitem{DMM} L.~van den Dries, A.~Macintyre and D.~Marker, \emph{Logarithmic-exponential series}, Ann. Pure Appl.
+Logic \textbf{111} (2001), 61--113.
 
 \bibitem{K} A.~G.~Khovanski\u\i, \emph{Fewnomials}, Translations of Mathematical Monographs
 \textbf{88}, American Mathematical Society, 1991.
@@ -2563,8 +2608,10 @@ Contributions to the Theory of Games II, Annals of Mathematics Studies \textbf{2
 in: Automated Deduction -- CADE 28, Lecture Notes in Computer Science \textbf{12699}, Springer, 2021,
 625--635.
 
-\bibitem{S} A.~V.~Sutherland, \emph{Verification files for Lean proofs of Schanuel's conjecture and related results},
-2026, \texttt{https://math.mit.edu/\~{}drew/schanuel/}.
+\bibitem{R} D.~Richardson, \emph{How to recognize zero}, J. Symbolic Comput. \textbf{24} (1997), 627--645.
+
+\bibitem{SS} B.~Salvy and J.~Shackell, \emph{Symbolic asymptotics: multiseries of inverse functions}, J. Symbolic
+Comput. \textbf{27} (1999), 543--563.
 
 \bibitem{T} H.~Trappmann, \emph{Arborescent Numbers: Higher Arithmetic Operations and Division Trees},
 Dissertation, Universit\"at Potsdam, 2007, urn:nbn:de:kobv:517-opus-15247.
