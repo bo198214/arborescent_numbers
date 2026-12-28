@@ -21,6 +21,8 @@ What is formalised, with the numbers of the thesis:
 - The division binary trees (Definition 23, the initial coppice) are proved to be isomorphic to the functions on
   `ℝ_{>1}` that are generated from `id` by the operation `x ⊕ y = y ^ (y ^ x)`, composition and inversion. As a
   consequence they have a linear coppice order, which solves Problem 12.
+- On Problem 14: there are at least two linear coppice orders with `1 < 2` on the division binary trees, and also on the
+  fractional trees. The exact number is not known.
 - The cancellation algorithm for words (Section 5.2) is proved to be correct: two division binary trees are equal if and
   only if their cancelled words are equal. It can be [run](#the-program-arborder), too.
 
@@ -187,6 +189,7 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 | `SmallestOrder.lean` | Def. 43, Problem 11 | `FracTree.not_uniformIsSmallest`, `FracTree.smallestLt_bracket_four` |
 | `DecideUniform.lean` | | `CTerm.cmpUniform`, `CTerm.cmpUniform_spec`, `FracTree.instDecidableUniformLt` |
 | `DivisionTree.lean` | Def. 21, 23, Problem 12 | `DivTree`, `DivTree.toFun`, `DivTree.toFun_injective`, `DivTree.exists_toFun_iff`, `problem12` |
+| `DivisionOrder.lean` | Problem 14 | `DivTree.LtAtOne`, `DivTree.LtAtInfty`, `DivTree.two_le_encard_orders`, `FracTree.two_le_encard_orders` |
 | `CancelledWord.lean` | Def. 25–27, Prop. 53 | `Word.IsCancelled`, `Word.red_eq_red_iff`, `DivTree.existsUnique_isCancelled`, `DivTree.equivCancelled` |
 
 ## Paper

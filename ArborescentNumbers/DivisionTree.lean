@@ -418,19 +418,22 @@ theorem DivTree.lift_twice_injective : Function.Injective (lift (Twice FracTree)
       mul_inv_cancel]
   exact mul_inv_eq_one.mp (hw ▸ Word.evc_eq_one _ w rfl h1)
 
+/-- A linear coppice order is also compatible with the addition `(a + b) + b`. -/
+theorem IsLinearCoppiceOrder.twice {X : Type*} [Coppice X] {r : X → X → Prop} (hr : IsLinearCoppiceOrder r) :
+    IsLinearCoppiceOrder (X := Twice X) r where
+  irrefl := hr.irrefl
+  trans := hr.trans
+  trichotomous := hr.trichotomous
+  mul_left := hr.mul_left
+  mul_right := hr.mul_right
+  add_left c a _ hab := hr.trans _ _ _
+    (hr.add_right a _ _ (hr.add_left c _ _ hab)) (hr.add_left _ _ _ hab)
+  add_right c _ _ hab := hr.add_right c _ _ (hr.add_right c _ _ hab)
+
 /-- **Problem 12** of *Arborescent Numbers*: `B°` allows a linear coppice order, even with `1 < 2`. -/
 theorem problem12 : ∃ r : DivTree → DivTree → Prop, IsLinearCoppiceOrder r ∧ r 1 (1 + 1) := by
   have hr := FracTree.isLinearCoppiceOrder_ltAtOne
-  have h : IsLinearCoppiceOrder (X := Twice FracTree) FracTree.LtAtOne :=
-    { irrefl := hr.irrefl
-      trans := hr.trans
-      trichotomous := hr.trichotomous
-      mul_left := hr.mul_left
-      mul_right := hr.mul_right
-      add_left := fun c a b hab => hr.trans _ _ _
-        (hr.add_right a _ _ (hr.add_left c _ _ hab)) (hr.add_left _ _ _ hab)
-      add_right := fun c a b hab => hr.add_right c _ _ (hr.add_right c _ _ hab) }
-  refine ⟨_, h.comap _ DivTree.lift_twice_injective, ?_⟩
+  refine ⟨_, hr.twice.comap _ DivTree.lift_twice_injective, ?_⟩
   change FracTree.LtAtOne 1 (1 + 1 + 1)
   exact hr.trans _ _ _ FracTree.one_ltAtOne_two (hr.add_right 1 _ _ FracTree.one_ltAtOne_two)
 
@@ -469,8 +472,8 @@ theorem toFun_inv (r : DivTree) : Function.LeftInverse (toFun r⁻¹) (toFun r) 
   · change (toFun r ∘ toFun r⁻¹) x = x
     rw [← toFun_mul, mul_inv_cancel]; rfl
 
-/-- Different division binary trees have different functions. -/
-theorem toFun_injective : Function.Injective toFun := by
+/-- The function of a division binary tree is the function of its image in `F'`. -/
+theorem toFun_eq (r : DivTree) : toFun r = toPowInvFun (show FracTree from lift (Twice FracTree) r) := by
   let g : Twice FracTree →ᶜ Twice Ciu :=
     { toFun := fun r => (toPowInvFun (show FracTree from r)).1
       map_one' := rfl
@@ -480,19 +483,21 @@ theorem toFun_injective : Function.Injective toFun := by
         rw [CoppiceHom.map_add, CoppiceHom.map_add]; rfl
       map_mul' := fun a b => congrArg Subtype.val (toPowInvFun.map_mul _ _)
       map_inv' := fun a => congrArg Subtype.val (toPowInvFun.map_inv _) }
-  have hg : Function.Injective g := fun a b h => toPowInvFun_injective (Subtype.ext h)
-  intro r s h
-  have h1 : lift (Twice Ciu) r = lift (Twice Ciu) s := DFunLike.coe_injective (F := Ciu) h
-  have h2 : ∀ r, lift (Twice Ciu) r = g (lift (Twice FracTree) r) := by
-    let k : DivTree →ᶜ Twice Ciu :=
-      { toFun := fun r => g (lift (Twice FracTree) r)
-        map_one' := rfl
-        map_add' := fun a b => by rw [CoppiceHom.map_add, CoppiceHom.map_add]
-        map_mul' := fun a b => by rw [CoppiceHom.map_mul, CoppiceHom.map_mul]
-        map_inv' := fun a => by rw [CoppiceHom.map_inv, CoppiceHom.map_inv] }
-    exact fun r => congrArg (fun f : DivTree →ᶜ Twice Ciu => f r) (hom_ext _ k)
-  rw [h2, h2] at h1
-  exact lift_twice_injective (hg h1)
+  let k : DivTree →ᶜ Twice Ciu :=
+    { toFun := fun r => g (lift (Twice FracTree) r)
+      map_one' := rfl
+      map_add' := fun a b => by rw [CoppiceHom.map_add, CoppiceHom.map_add]
+      map_mul' := fun a b => by rw [CoppiceHom.map_mul, CoppiceHom.map_mul]
+      map_inv' := fun a => by rw [CoppiceHom.map_inv, CoppiceHom.map_inv] }
+  have h : lift (Twice Ciu) r = k r := congrArg (fun f : DivTree →ᶜ Twice Ciu => f r) (hom_ext _ k)
+  unfold toFun
+  rw [h]
+  rfl
+
+/-- Different division binary trees have different functions. -/
+theorem toFun_injective : Function.Injective toFun := fun r s h => by
+  rw [toFun_eq, toFun_eq] at h
+  exact lift_twice_injective (toPowInvFun_injective (DFunLike.coe_injective h))
 
 /-- The functions of the division binary trees are exactly the functions generated from `id`. -/
 theorem exists_toFun_iff (f : R1 → R1) : (∃ r, toFun r = f) ↔ OpFun f := by

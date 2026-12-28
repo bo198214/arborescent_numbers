@@ -2254,15 +2254,35 @@ So $<$ is also a linear coppice order on $\F_2$. Since $\tau$ is an injective ho
 defines a linear coppice order on $\B$. Finally $1<1\oplus1<(1\oplus1)\oplus1=1\boxplus1$ in $\F$, so $1<2$ in $\B$.
 \end{proof}
 
-\begin{remark}
-The functions in $\U(\R_{>1},\{x\boxplus y\})$ belong to $\PI$. So by Theorem~\ref{G} two different ones agree at only
-finitely many points, although they satisfy no equations besides those of a coppice.
-The order $<_\infty$ gives another linear coppice order on $\B$ with $1<2$. The two orders are different: the
-trees $1\oplus2$ and $2\oplus1$ belong to the functions $h^{(h^x)}$ and $x^{(x^h)}$ with $h(x)=x^{(x^x)}$.
-In logarithmic coordinates the expansions at $1$ begin with $X+2X^2$ and $X+X^2$, so the first function is larger close to $1$. For large
-$x$ the second one is larger. So for $\B$ the number of linear coppice orders with $1<2$, which Problem~14 of \cite{T} asks for, is
-at least two. This remark is \emph{not} formalised.
-\end{remark}
+Problem~14 of \cite{T} asks how many linear coppice orders with $1<2$ there are on $\B$ and on $\F$. We do not know the answer, but there is
+more than one.
+
+\begin{proposition}[on Problem 14 of \cite{T}]\label{prop:divorders}
+\begin{enumerate}
+\item Two different functions in $\U(\R_{>1},\{x\boxplus y\})$ agree at only finitely many points.
+\item The relations $<_1$ and $<_\infty$ are two different linear coppice orders with $1<2$ on
+$\U(\R_{>1},\{x\boxplus y\})\cong\B$.
+\item There are at least two linear coppice orders with $1<2$ on $\B$, and also on $\F$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+The functions in $\U(\R_{>1},\{x\boxplus y\})$ belong to $\PI$, so (1) follows from Theorem~\ref{G}. By the
+proof of Theorem~\ref{V} the orders $<_1$ and $<_\infty$ of $\PI$ are also compatible with $\boxplus$. The tree $2=1\oplus1$ in $\B$ has the function
+$h(x)=x^{(x^x)}>x$, so $1<2$ in both orders.
+
+They are different because of the trees $1\oplus2$ and $2\oplus1$ in $\B$. Their functions are
+\[
+  h^{(h^x)}=x^{(x^{A})}\quad\text{with }A(x)=x+x^{x+1},\qquad\text{and}\qquad x^{(x^h)}.
+\]
+So we have to compare $A(x)$ and $h(x)$. For $1<x<\frac54$ we have $x^x<x^2<2$ and hence $h(x)<x^2<2<A(x)$, so $2\oplus1<_11\oplus2$. For $x>2$
+we have $x^x>x^2>x+2$ and hence
+\[
+  A(x)<2x^{x+1}<x^{x+2}<h(x),
+\]
+so $1\oplus2<_\infty2\oplus1$. This proves (2) and the first part of (3). The second part is
+Proposition~\ref{prop:orders}, because $x<x^x$.
+\end{proof}
 
 \subsection*{Cancelled words}
 The equality in $\B$ is easier to decide than the equality in $\F$. We use the words from the proof of
@@ -2325,7 +2345,7 @@ They are different, but have the same value in $\F$. There the cancelling only m
 looks for a bijection between the letters.
 
 \begin{inlean}
-The files are \lean{DivisionTree} and \lean{CancelledWord}. The definition of \lean{DivTree} is that of \lean{FracTree} without the equation of
+The files are \lean{DivisionTree}, \lean{DivisionOrder} and \lean{CancelledWord}. The definition of \lean{DivTree} is that of \lean{FracTree} without the equation of
 left-commutativity, and the universal property is \lean{DivTree.existsUnique\_hom}. The coppice $X_2$ is \lean{Twice X}. The value of a
 word in $\F$ is \lean{Word.evt}, the multisets $N_w$ and $P_w$ are \lean{Word.tneg} and \lean{Word.tpos}, and equation~\eqref{eq:NPdouble} is
 \lean{Word.shift\_tneg}. The induction is \lean{Word.evc\_eq\_one}. The set
@@ -2349,6 +2369,18 @@ theorem exists_toFun_iff (f : R1 → R1) : (∃ r, toFun r = f) ↔ OpFun f
 Theorem~\ref{V}(2) is
 \begin{leancode}[fontsize=\scriptsize]
 theorem problem12 : ∃ r : DivTree → DivTree → Prop, IsLinearCoppiceOrder r ∧ r 1 (1 + 1)
+\end{leancode}
+
+Proposition~\ref{prop:divorders} is in the file \lean{DivisionOrder}. The two orders are \lean{DivTree.LtAtOne} and \lean{DivTree.LtAtInfty}, and
+the comparison of $1\oplus2$ and $2\oplus1$ is \lean{DivTree.ltAtOne\_example} and \lean{DivTree.ltAtInfty\_example}. Part (3) says that the
+following set has at least two elements:
+\begin{leancode}[fontsize=\scriptsize]
+def linearOrders (X : Type*) [Coppice X] : Set (X → X → Prop) :=
+  {r | IsLinearCoppiceOrder r ∧ r 1 (1 + 1)}
+
+theorem DivTree.two_le_encard_orders : 2 ≤ (linearOrders DivTree).encard
+
+theorem FracTree.two_le_encard_orders : 2 ≤ (linearOrders FracTree).encard
 \end{leancode}
 
 In \lean{CancelledWord} the words are those of the type \lean{Word}, with the value \lean{Word.evc} in a coppice. The word $\can(w)$
@@ -2500,6 +2532,8 @@ Lemma~\ref{lem:onebracket} & \lean{Word.eq\_one\_of\_bracket} & \lean{DivisionTr
 Theorem~\ref{thm:division} & \lean{DivTree.lift\_twice\_injective} & \lean{DivisionTree} \\
 Theorem~\ref{V} & \lean{DivTree.toFun\_injective}, \lean{DivTree.exists\_toFun\_iff}, \lean{problem12}
   & \lean{DivisionTree} \\
+Proposition~\ref{prop:divorders} & \lean{DivTree.finite\_eq}, \lean{DivTree.ltAtInfty\_ne\_ltAtOne},
+  \lean{DivTree.two\_le\_encard\_orders}, \lean{FracTree.two\_le\_encard\_orders} & \lean{DivisionOrder} \\
 Theorem~\ref{thm:cancelled} & \lean{Word.red\_eq\_red\_iff}, \lean{DivTree.existsUnique\_isCancelled},
   \lean{DivTree.instDecidableEq} & \lean{CancelledWord} \\
 \end{longtable}}

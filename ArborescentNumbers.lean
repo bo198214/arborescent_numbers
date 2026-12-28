@@ -48,3 +48,4 @@ public import ArborescentNumbers.SmallestOrder
 public import ArborescentNumbers.DecideUniform
 public import ArborescentNumbers.DivisionTree
 public import ArborescentNumbers.CancelledWord
+public import ArborescentNumbers.DivisionOrder
