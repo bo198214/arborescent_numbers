@@ -2,24 +2,29 @@ module
 
 import ArborescentNumbers.Algorithm.Word
 import ArborescentNumbers.Algorithm.TreeFraction
+import ArborescentNumbers.Algorithm.Uniform
 
 /-!
 # The program `arborder`
 
     lake exe arborder '1+2' '2+1'          compares two fractional trees at 1 and at infinity
     lake exe arborder '[1]~*(1+2)'         cancels: prints the reduced tree fraction
+    lake exe arborder -u '1+2' '2+1'       compares two fractional trees in the uniform order
     lake exe arborder < file.txt           the same for the lines `f ; g` and `f` of a file
+    lake exe arborder -u < file.txt        (with `-u` for the uniform order)
 
 Syntax: `1`, `2` (which is `1 + 1`), `f + g`, `f * g`, the inverse `f~`, the bracket
 `[f, g] = f + (g + 1)`, and parentheses.  `+` is not associative, so `f + g + h` is refused.
 
 The order at infinity is only computed for trees without inverses; for other trees, unless they are
-equal, the program says that it does not compare them.
+equal, the program says that it does not compare them.  The uniform order is a partial order; `<>` means
+that the trees are not comparable.
 
-The reduced tree fraction and every answer for the equality, for the order at 1 and for the order at
-infinity are proved to be correct (`CTerm.toFracList_spec`, `Word.isOne_iff`, `Word.compareAtOne?_spec`,
-`AddTree.cmpAtInfty_spec`); this does not cover the parser and the output in this file.  The order at 1 is
-decidable (`Word.cmpAtOne_spec`), but this program stops after 1024 coefficients.
+The reduced tree fraction and every answer for the equality, for the order at 1, for the order at infinity
+and for the uniform order are proved to be correct (`CTerm.toFracList_spec`, `Word.isOne_iff`,
+`Word.compareAtOne?_spec`, `AddTree.cmpAtInfty_spec`, `CTerm.cmpUniform_spec`); this does not cover the parser
+and the output in this file.  The order at 1 is decidable (`Word.cmpAtOne_spec`), but this program stops after
+1024 coefficients.
 -/
 
 open Arborescent
@@ -111,15 +116,25 @@ def orders (f g : CTerm) : Option Ordering × Option Ordering :=
       | some a, some b => some (a.cmpAtInfty b)
       | _, _ => none)
 
+/-- The uniform order. -/
+def showUniform (f g : CTerm) : String :=
+  match f.cmpUniform g with
+  | none => "<>"
+  | r => showOrder r
+
 def report (place f g reason : String) : Option Ordering → IO Unit
   | none => IO.println s!"at {place} not compared: {reason}"
   | r => IO.println s!"at {place} {f} {showOrder r} {g}"
 
 public def main (args : List String) : IO UInt32 := do
-  match args with
+  let uniform := args.head? == some "-u"
+  match if uniform then args.tail else args with
   | [f, g] =>
     match parse f, parse g with
     | .ok x, .ok y =>
+      if uniform then
+        IO.println s!"{f} {showUniform x y} {g}"
+        return 0
       let (a, b) := orders x y
       report "1:       " f g "the first 1024 coefficients are equal" a
       report "infinity:" f g "only trees without inverses are compared" b
@@ -138,8 +153,10 @@ public def main (args : List String) : IO UInt32 := do
         match parse f, parse g with
         | .ok x, .ok y =>
           let t0 ← IO.monoMsNow
-          let (a, b) := orders x y
-          IO.println s!"{f.trimAscii} ; {g.trimAscii} ; {showOrder a} ; {showOrder b} ; {(← IO.monoMsNow) - t0} ms"
+          let result := if uniform then showUniform x y else
+            let (a, b) := orders x y
+            s!"{showOrder a} ; {showOrder b}"
+          IO.println s!"{f.trimAscii} ; {g.trimAscii} ; {result} ; {(← IO.monoMsNow) - t0} ms"
           (← IO.getStdout).flush
         | .error e, _ | _, .error e => IO.eprintln e; return 1
       | [f] =>
@@ -150,4 +167,4 @@ public def main (args : List String) : IO UInt32 := do
       | _ => pure ()
       line ← stdin.getLine
     return 0
-  | _ => IO.eprintln "usage: arborder f g   or   arborder f   or   arborder < file.txt"; return 1
+  | _ => IO.eprintln "usage: arborder [-u] f g   or   arborder f   or   arborder [-u] < file.txt"; return 1

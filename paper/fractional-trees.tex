@@ -224,6 +224,18 @@ $\red(r)=\red(s)$. So every fractional tree is the value of exactly one reduced 
 \end{enumerate}
 \end{maintheorem}
 
+For a strictly increasing continuous function $g\colon\R\to\R_{>0}$ every fractional tree $r$ can be considered as a
+function $r_g\colon\R\to\R$, with $(r\oplus s)_g(x)=s_g(x)+g(r_g(x))$. For $g=\exp$ this is the function in $\PI$ in
+another coordinate. Let $r<_us$ if $r_g(x)<s_g(x)$ for all $g$ and all $x$.
+
+\begin{maintheorem}\label{U}
+The relation $<_u$ is a coppice order on $\F$ that contains the smallest coppice order with $1<2$. There is an algorithm
+that finds out for all $r,s\in\F$ whether $r<_us$, $r=s$, $s<_ur$, or none of this is true.
+\end{maintheorem}
+
+Problem~11 of \cite{T} asks whether the smallest order itself is decidable. This would follow if the two orders are equal,
+which we conjecture (Section~\ref{sec:smallest}).
+
 \subsection{How the proofs work}
 The main tool for Theorems~\ref{A} and~\ref{C} is a criterion (Theorem~\ref{thm:criterion}): a
 homomorphism from $\F$ to a left-commutative coppice is injective as soon as each element
@@ -243,7 +255,9 @@ proved here as well.
 
 Theorem~\ref{I} is purely algebraic. The main observation is that for $u=[A]\inv[B]$ the formal difference
 $B-Au$ depends only on $u$. In a reduced fraction nothing cancels in this difference, so that $B$ and $Au$
-are determined by $u$. The algorithms in Theorem~\ref{J} follow from the proofs of the other theorems.
+are determined by $u$. The algorithms in Theorem~\ref{J} follow from the proofs of the other theorems. The algorithm in
+Theorem~\ref{U} computes the values of all parts of $r$ and $s$ at one point, for all functions $g$ at once. This is a
+question about systems of linear inequalities.
 
 \subsection{What Lean checks, and what remains to be checked}
 Lean~\cite{Lean4} guarantees that each theorem follows from the definitions. The project is based on
@@ -254,7 +268,8 @@ in Section~\ref{sec:questions} are not.
 
 What Lean cannot know is whether the definitions express what is meant. This remains to be checked by
 the reader, and it needs only a few definitions. The most important ones are shown in the boxes of
-Sections~\ref{sec:coppices}, \ref{sec:cancel}, \ref{sec:order}, \ref{sec:third} and~\ref{sec:infinity}.
+Sections~\ref{sec:coppices}, \ref{sec:cancel}, \ref{sec:order}, \ref{sec:third}, \ref{sec:infinity}
+and~\ref{sec:smallest}.
 
 The file \lean{README.md} of the project describes how to check the proofs on one's own computer.
 
@@ -278,6 +293,7 @@ $\T$, $\sigma$ & \lean{TSeries}, \lean{FracTree.lift TSeries} & series $X+a_2X^2
 $\J(R)$, $\iota$ & \lean{SlopeSeries R}, \lean{FracTree.toSlope} & series $aX+bX^2+\cdots$ over $R$, $a>0$ \\
 $x^t$, $a\up{i}x$ & \lean{SlopeSeries.rpow x t}, \lean{S.op i a x} & real powers, higher operations \\
 $\BB$, $\CC$ & \lean{Ciu}, \lean{EvalCompletion} & increasing bijections of $\R_{>1}$, completion of $\F$ \\
+$<_u$, $<_{\min}$ & \lean{UniformLt}, \lean{SmallestLt} & uniform order, smallest order with $1<2$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -1768,6 +1784,201 @@ $u=[2]\inv[2,2]$ is greater than $1$, but $\hat u(y)-y$ tends to $\ln2$. If $D(y
 zero near $k/c$ when $c$ is small. So a bound must contain a lower bound for $c$, and one has to know whether $c=0$.
 Khovanski\u\i's theorem only gives a bound for the number of the zeros. Theorem~\ref{thm:bound} is \emph{not} formalised.
 
+\section{The smallest order}\label{sec:smallest}
+
+\subsection{Definition and examples}
+Let $<_{\min}$ be the intersection of all coppice orders on $\F$ with $1<2$. This is again a coppice order with $1<2$, the
+smallest one. In \cite[Def.~43]{T} it is described by its positive elements $P(\{2\})$, and Problem~11 of \cite{T} asks
+whether it is decidable.
+
+\begin{proposition}\label{prop:smallest}
+\begin{enumerate}
+\item $y<_{\min}b\oplus y$ for all $b,y\in\F$.
+\item $[2\inv]\inv[2]<_{\min}[2\inv[2]]$.
+\item $[1,1]$ and $[2,2\inv]$ are not comparable. So $<_{\min}$ is not linear.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+We write $<$ for $<_{\min}$.
+
+(1) For every $b\in\F$ there is an $n$ with $2^{-n}<b<2^n$. This is shown by induction on trees. For $b=r\oplus s$ let
+$2^{-n}<r,s<2^n$. Then $2^{-n}<2^{-n}\oplus2^{-n}<r\oplus s<2^n\oplus2^n=2^{n+1}$. The other cases are clear. Next,
+$2^n<1\oplus2^n$: this is true for $n=0$, and it implies
+$2^{n+1}=2^n\oplus2^n<2^n\oplus(1\oplus2^n)=1\oplus2^{n+1}$. Multiplication by $2^{-n}$ gives $1<2^{-n}\oplus1<b\oplus1$.
+Since $b$ is arbitrary, also $1<by\inv\oplus1$, and multiplication by $y$ gives the claim.
+
+(2) Let $v=2\inv[2]$, $s=[v]=v\oplus1$ and $q=2\inv s$. Then $v\oplus v=2v=[2]$. From
+$2=1\oplus1<2\oplus1=[2]<2\oplus2$ we get $1<v<2$. Hence $2<v\oplus1=s$ and $1<q$, so $v<2=1\oplus1<q\oplus1$. It
+follows that
+\[
+  [2]=v\oplus v<v\oplus(q\oplus1)=q\oplus(v\oplus1)=q\oplus s=[2\inv]\,s,
+\]
+and multiplication by $[2\inv]\inv$ gives the claim.
+
+(3) By Theorem~\ref{thm:uniform}(1) below it is enough that they are not comparable in the order $<_u$. In the notation
+used there let $x=0$ and $p=(2\inv)_g(0)$, so $p+g(p)=0$. The values of $1$ and $2$ are $0$ and $g(0)$, and the values of $[1,1]$ and
+$[2,2\inv]$ are $2g(0)$ and $g(g(0))+g(p)$. If $g(0)=1$ and $g(1)=2$, these are $2$ and $2+g(p)>2$. If $g(-\frac12)=\frac12$, $g(0)=1$ and
+$g(1)=\frac{11}{10}$, then $p=-\frac12$, and they are $2$ and $\frac{11}{10}+\frac12<2$.
+\end{proof}
+
+\subsection{The uniform order}
+Let $g\colon\R\to\R_{>0}$ be strictly increasing and continuous. The increasing bijections of $\R$ form a left-commutative
+coppice with composition as multiplication and
+\[
+  (f\oplus h)(x)=h(x)+g(f(x)).
+\]
+Indeed the right side is strictly increasing and continuous in $x$, it is greater than $h(x)$, and it is at most
+$h(x)+g(f(0))$ for $x\le0$. So it is again a bijection of $\R$. The two laws are clear. Let $r_g$ be the function that
+corresponds to $r\in\F$. For $g=\exp$ this is example~(b) of Section~\ref{sec:coppices} in the coordinate
+$\ln\ln u$, because $\ln\ln(v^w)=\ln\ln v+\exp(\ln\ln w)$. We define the \emph{uniform order} by
+\[
+  r<_us\quad\Longleftrightarrow\quad r_g(x)<s_g(x)\text{ for all }g\text{ and all }x\in\R .
+\]
+
+\begin{theorem}\label{thm:uniform}
+\begin{enumerate}
+\item $<_u$ is a coppice order with $1<_u2$. So $r<_{\min}s$ implies $r<_us$.
+\item If $r<_us$, then $\pi(r)(u)<\pi(s)(u)$ for all $u>1$. In particular $r<_1s$ and $r<_\infty s$.
+\item $r<_us$ if and only if $r_g(0)<s_g(0)$ for all $g$, and $r=s$ if and only if $r_g(0)=s_g(0)$ for all $g$.
+\item $c\oplus r<_uc\oplus s$, $r\oplus c<_us\oplus c$ and $r<_us$ are equivalent.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(1) and (4) follow from the definition, because $g$ and all functions $r_g$ are strictly increasing. (2) is the case
+$g=\exp$. For (3) let $h(x)=g(x+c)$. By induction on trees $r_h(x)=r_g(x+c)-c$. So the values at $0$ for all $g$ determine the
+values at all points. If $r_g=s_g$ for $g=\exp$, then $r=s$ by Theorem~\ref{A}.
+\end{proof}
+
+\subsection{Why the obvious recursion does not end}
+It seems natural to decide $h>1$ for a reduced tree fraction $h=[A]\inv[B]\ne1$ recursively, like the equality: $h>1$ if each
+$a\in A$ can be matched with its own $b\in B$ such that $a\inv b>1$ or $a=b$. If this ends with the answer $h>1$, then it is correct for
+$<_{\min}$. But $a\inv b$ can be larger than $h$. For example let $3=[1,1]$ and $h=3\cdot2\cdot3\inv$. This is a conjugate of
+$2$, so $h>1$. The reduced fraction is $h=[a]\inv[b,b]$ with $a=2\inv3\inv$ and $b=2\cdot3\inv$, and $a\inv b=h^2$. So the
+question whether $h>1$ leads to the question whether $h^2>1$, then to $h^4$, and so on. For the equality this problem does not
+exist, because $a$ and $b$ can be compared without forming $a\inv b$.
+
+\subsection{The algorithm}
+The way out is to form no new quotients. We compute the values of all parts of $r$ and $s$ at the point $0$. For a tree
+fraction $r=[A]\inv[B]$ and $p\in\R$ the value $q=r_g(p)$ is the only solution of
+\begin{equation}\label{eq:solve}
+  q+\sum_{a\in A}g(a_g(q))=p+\sum_{b\in B}g(b_g(p)).
+\end{equation}
+So only finitely many points $u_1,\dots,u_n$ and the values $G_i=g(u_i)$ occur. They satisfy linear equations, and for all $i,j$
+\begin{equation}\label{eq:table}
+  u_i=u_j\Rightarrow G_i=G_j,\qquad u_i<u_j\Rightarrow 0<G_i<G_j .
+\end{equation}
+
+\begin{lemma}\label{lem:interpolation}
+If $u_1<\dots<u_n$ and $0<G_1<\dots<G_n$, then there is a strictly increasing continuous $g\colon\R\to\R_{>0}$ with $g(u_i)=G_i$ for
+all $i$.
+\end{lemma}
+
+\begin{proof}
+Between two neighbouring points and outside of them one takes functions $\alpha e^{\beta x}$ with $\alpha,\beta>0$.
+\end{proof}
+
+So the numbers $u_i,G_i$ belong to a function $g$ if and only if the equations and \eqref{eq:table} are satisfied. For each of the
+finitely many possible orders of the points this is a system of linear equations and strict inequalities. This already shows
+that $<_u$ is decidable. But there are too many orders. The algorithm adds the points one after the other, and it distinguishes
+cases only if the order of two points does not follow from the previous conditions. The solutions of a system are given by a
+finite set $C\subset\Z^m$: they are the vectors in the cone
+\[
+  \operatorname{cone}(C)=\Bigl\{\sum_{c\in C}t_c\,c\;\Big|\;t_c\ge0\Bigr\}
+\]
+for which certain linear functions $\ell_1,\dots,\ell_k$ are positive. A new condition cuts the cone. This is the double
+description method \cite{MRTT}.
+
+\begin{lemma}\label{lem:cut}
+Let $C\subset\R^m$ be finite and $\ell$ a linear function. Let $C_+$, $C_0$, $C_-$ be the sets of all $c\in C$ with
+$\ell(c)>0$, $\ell(c)=0$, $\ell(c)<0$, and $C'=\{\ell(a)\,b-\ell(b)\,a\mid a\in C_+,\,b\in C_-\}$. Then
+\[
+  \operatorname{cone}(C)\cap\{\ell\ge0\}=\operatorname{cone}(C_+\cup C_0\cup C'),\qquad
+  \operatorname{cone}(C)\cap\{\ell=0\}=\operatorname{cone}(C_0\cup C').
+\]
+\end{lemma}
+
+\begin{proof}
+The inclusions from right to left are clear. Let $x=p+z+q$ with $p\in\operatorname{cone}(C_+)$, $z\in\operatorname{cone}(C_0)$,
+$q\in\operatorname{cone}(C_-)$ and $\ell(x)\ge0$. If $p=0$, then $\ell(q)\ge0$, so $q=0$ and $x=z$. If $p\ne0$, then $\ell(p)>0$ and
+\[
+  x=z+\frac{\ell(x)}{\ell(p)}\,p+\frac1{\ell(p)}\bigl(\ell(p)\,q-\ell(q)\,p\bigr).
+\]
+The last bracket is bilinear in $p$ and $q$, so it belongs to $\operatorname{cone}(C')$. If $\ell(x)=0$, the second summand vanishes.
+\end{proof}
+
+With each cut the set $C$ can become much larger, but most of its elements are superfluous. The following lemma finds them. For
+$c\in C$ let $Z(c)=\{i\mid\ell_i(c)=0\}$.
+
+\begin{lemma}\label{lem:prune}
+Let $\ell_i\ge0$ on $C$ for $i=1,\dots,k$, and assume that $x-y\in\operatorname{cone}(C)$ for all $x,y\in\operatorname{cone}(C)$ with
+$\ell_i(x-y)\ge0$ for all $i$. If one removes from $C$ all $c$ for which there is a $d\in C$ with
+$Z(c)\subsetneq Z(d)\ne\{1,\dots,k\}$, then the cone remains the same.
+\end{lemma}
+
+\begin{proof}
+Let $D$ be the set of the remaining elements. We show $c\in\operatorname{cone}(D)$ for all $c\in C$ by induction, beginning with the
+largest sets $Z(c)$. Let $c$ be removed because of $d$. If $\ell_i(d)>0$, then $\ell_i(c)>0$. Let $t>0$ be the minimum of
+$\ell_i(c)/\ell_i(d)$ over all $i$ with $\ell_i(d)>0$, and $x=c-td$. Then all $\ell_i(x)\ge0$, so $x\in\operatorname{cone}(C)$. Moreover
+$\ell_i(x)=0$ for all $i\in Z(c)$ and for one more $i$. In a representation $x=\sum_{e\in C}t_e\,e$ all $e$ with $t_e>0$ satisfy the
+same equations, so $Z(e)\supsetneq Z(c)$. By the induction hypothesis $e\in\operatorname{cone}(D)$ for these $e$, and
+$d\in\operatorname{cone}(D)$. So $c=x+td\in\operatorname{cone}(D)$.
+\end{proof}
+
+The assumption is satisfied for all cones that occur in the algorithm: it is preserved if a point is added, and by the cuts.
+
+\begin{proof}[Proof of Theorem~\ref{U}]
+The algorithm computes the reduced tree fractions of $r$ and $s$ and evaluates $r$ at the point $0$ by \eqref{eq:solve}. For each of
+the three cases $r_g(0)<s_g(0)$, $r_g(0)=s_g(0)$ and $r_g(0)>s_g(0)$ it then adds the value of $s$ as a new point with this
+condition and evaluates the two sides of \eqref{eq:solve} for $s$. In doing so it keeps a sorted table of the points $u_i$ and the values
+$G_i$. This is a recursion over the parts of the finite expressions $r$ and $s$, and each step leads to finitely many cases, so it ends. By
+Lemmas~\ref{lem:cut} and~\ref{lem:prune} the cones describe exactly the solutions, and by Lemma~\ref{lem:interpolation} each solution
+belongs to a function $g$. So the algorithm finds out which of the three cases are possible for some $g$. The claim follows from
+Theorem~\ref{thm:uniform}(3). The rest is Theorem~\ref{thm:uniform}(1).
+\end{proof}
+
+The number of cases grows quickly with the size of the trees. For 7750 pairs of small trees the program needed at most 22~milliseconds
+for each pair. Of 400 random pairs of larger trees it decided 380 in less than two seconds each.
+
+\subsection{Is the uniform order the smallest order?}\label{sec:conjecture}
+\begin{quote}
+\textbf{Conjecture.} If $r<_us$, then $r<_{\min}s$.
+\end{quote}
+If this is true, then the orders $<_u$ and $<_{\min}$ are equal, and $<_{\min}$ is decidable. We only have experimental evidence. If $r$ and
+$s$ are not comparable in $<_u$, then they are not comparable in $<_{\min}$. If $r<_us$, one can search for a derivation of $r<_{\min}s$ from
+the rules of a coppice order and $1<2$.
+\begin{itemize}
+\item Of the 7750 pairs of small trees 1299 are not comparable. For all other 6451 pairs a program found a derivation. So here the two
+orders agree. An example is Proposition~\ref{prop:smallest}(2).
+\item Of 1833 random pairs of larger trees 2 are equal, 557 are not comparable, and for 1245 a derivation was found. For the other 29 pairs $r<_us$ or
+$s<_ur$ holds, but the search found no derivation. One of them is $[[1,2]\inv3]\inv[2]<_u[2\inv[3]]$ with $3=[1,1]$. So a
+counterexample is not excluded.
+\end{itemize}
+The derivations were found by an unverified program. For the larger trees the order $<_u$ was computed with the solver Z3; for 27 of the
+29 pairs the verified program gives the same result, and for the other two it was stopped after 45 seconds. This experiment is
+\emph{not} formalised.
+
+We do not have an approach to a proof. The algorithm shows what the difficulty is. Its proof that $r<_us$ distinguishes the cases $u<v$, $u=v$ and
+$u>v$ for points that need not be comparable in $<_{\min}$. A derivation in $<_{\min}$ cannot do this. So one would have to show that
+these distinctions can always be avoided, as in the proof of Proposition~\ref{prop:smallest}(2). Already the following special case is open. By
+Theorem~\ref{thm:uniform}(4) summands can be cancelled in $<_u$. Does $c\oplus r<_{\min}c\oplus s$ imply $r<_{\min}s$? If not, then the
+conjecture is false.
+
+\begin{inlean}
+The files are \lean{UniformOrder} and \lean{DecideUniform}; the program is \lean{Algorithm/Uniform}. The functions $g$ are the elements of
+the type \lean{Model}, and $r_g(x)$ is \lean{m.fn r x}. The definitions of the two orders are
+\begin{leancode}
+def UniformLt (r s : FracTree) : Prop := ∀ (m : Model) (x : ℝ), m.fn r x < m.fn s x
+
+def SmallestLt (r s : FracTree) : Prop :=
+  ∀ R : FracTree → FracTree → Prop, IsCoppiceOrder R → R 1 (1 + 1) → R r s
+\end{leancode}
+The conjecture is the proposition \lean{UniformIsSmallest}. The algorithm is \lean{CTerm.cmpUniform}, and its correctness is
+\lean{CTerm.cmpUniform\_spec}. That it ends is clear in Lean, because every function without the keyword \lean{partial} ends. The result is the
+instance \lean{FracTree.instDecidableUniformLt}. Proposition~\ref{prop:smallest}(3) is proved by running the algorithm in Lean.
+\end{inlean}
+
 \section{Open questions}\label{sec:questions}
 
 \begin{enumerate}
@@ -1808,6 +2019,9 @@ points and intervals. We do not need this, and it is \emph{not} formalised.
 
 \item \emph{A practical algorithm for the order at infinity.} The algorithm of Theorem~\ref{thm:bound}(2) enumerates
 proofs and is not practical. Is there a practical one?
+
+\item \emph{The smallest order.} Is $<_u$ the smallest coppice order on $\F$ with $1<2$ (Section~\ref{sec:conjecture})? If not, is
+the smallest order decidable (Problem~11 of \cite{T})?
 \end{enumerate}
 
 \clearpage
@@ -1879,6 +2093,15 @@ Theorem~\ref{thm:words} & \lean{Word.isOne\_iff} & \lean{DecideEq} \\
 Theorem~\ref{thm:negligible} & \lean{AddTree.negl\_of\_cmp} & \lean{DecideAtInfinity} \\
 Theorem~\ref{J} & \lean{FracTree.instDecidableEq}, \lean{Word.cmpAtOne\_spec},
   \lean{AddTree.cmpAtInfty\_spec} & \lean{DecideEq}, \lean{DecideAtOne}, \lean{DecideAtInfinity} \\
+Proposition~\ref{prop:smallest} & \lean{FracTree.smallestLt\_add}, \lean{FracTree.smallestLt\_example},
+  \lean{FracTree.not\_smallestLt\_example} & \lean{UniformOrder}, \lean{DecideUniform} \\
+Theorem~\ref{thm:uniform} & \lean{FracTree.isCoppiceOrder\_uniformLt}, \lean{SmallestLt.uniformLt},
+  \lean{UniformLt.toPowInvFun\_lt}, \lean{UniformLt.ltAtOne}, \lean{UniformLt.ltAtInfty}, \lean{uniformLt\_iff},
+  \lean{eq\_of\_forall\_fn\_eq}, \lean{uniformLt\_add\_left\_iff}, \lean{uniformLt\_add\_right\_iff} & \lean{UniformOrder} \\
+Lemma~\ref{lem:interpolation} & \lean{Model.exists\_eq} & \lean{UniformOrder} \\
+Lemma~\ref{lem:cut} & \lean{Uniform.mem\_cone\_cut\_nonneg}, \lean{Uniform.mem\_cone\_cut\_eq} & \lean{DecideUniform} \\
+Lemma~\ref{lem:prune} & \lean{Uniform.cone\_prune} & \lean{DecideUniform} \\
+Theorem~\ref{U} & \lean{CTerm.cmpUniform\_spec}, \lean{FracTree.instDecidableUniformLt} & \lean{DecideUniform} \\
 \end{longtable}}
 
 \begin{thebibliography}{9}\small
@@ -1893,6 +2116,10 @@ preprint, 2026, arXiv:2603.08365.
 
 \bibitem{MW} A.~Macintyre and A.~J.~Wilkie, \emph{On the decidability of the real exponential field}, in:
 P.~Odifreddi (ed.), Kreiseliana: About and Around Georg Kreisel, A~K~Peters, 1996, 441--467.
+
+\bibitem{MRTT} T.~S.~Motzkin, H.~Raiffa, G.~L.~Thompson and R.~M.~Thrall, \emph{The double description method}, in:
+Contributions to the Theory of Games II, Annals of Mathematics Studies \textbf{28}, Princeton University Press, 1953,
+51--73.
 
 \bibitem{mathlib} The mathlib Community, \emph{The Lean mathematical library}, in: Proceedings of the
 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, 2020,

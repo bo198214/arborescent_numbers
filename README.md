@@ -15,6 +15,8 @@ What is formalised, with the numbers of the thesis:
   main part of Conjecture 2 is refuted.
 - The cancellation algorithm for tree fractions (Section 5.3) and algorithms for the equality and the order of
   fractional trees are proved to be correct and can be [run](#the-program-arborder).
+- The uniform order, which contains the smallest coppice order with `1 < 2`, is proved to be decidable. Whether the two
+  orders are equal is open; a positive answer would solve Problem 11.
 
 The rest of the thesis is not formalised.
 
@@ -47,13 +49,19 @@ Compare two trees at `1` and at infinity:
 lake exe arborder '1+2' '2+1'
 ```
 
+Compare two trees in the uniform order (the result is `1+2 <> 2+1`, i.e. they are not comparable):
+
+```bash
+lake exe arborder -u '1+2' '2+1'
+```
+
 Reduce a tree fraction (the result is `[1]~[1,1]`):
 
 ```bash
 lake exe arborder '[1]~*(1+2)'
 ```
 
-Without arguments the program reads lines of the form `f ; g` or `f` from the standard input.
+Without trees as arguments the program reads lines of the form `f ; g` or `f` from the standard input, also with `-u`.
 
 | Syntax | Meaning |
 |---|---|
@@ -65,6 +73,8 @@ Without arguments the program reads lines of the form `f ; g` or `f` from the st
 - At infinity only trees without inverses are compared. For other trees, unless they are equal, the program prints
   `not compared`.
 - The order at `1` is decidable, but the program stops after 1024 coefficients and then prints `not compared`.
+- The algorithm for the uniform order always ends, but it can take very long for large trees. Small trees take
+  milliseconds.
 - For lines from the standard input the results are printed as `<`, `=`, `>`, or `-` for `not compared`.
 
 `python/arborder.py` is a program in Python for the same questions, which is not verified:
@@ -109,10 +119,12 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 | `TameFunctions.lean` | | `Tame.eq_or_finite` |
 | `OrderAtInfinity.lean` | Def. 18, Conj. 3, 15, 17 | `conjecture3`, `conjecture15`, `conjecture17` |
 | `PolynomialFunctions.lean` | Conj. 2 | `not_conjecture2` |
-| `Algorithm/Word.lean`, `Algorithm/TreeFraction.lean` | | the programs, without proofs and without Mathlib |
+| `Algorithm/Word.lean`, `Algorithm/TreeFraction.lean`, `Algorithm/Uniform.lean` | | the programs, without proofs and without Mathlib |
 | `DecideEq.lean` | Section 5.3.1 | `Word.isOne_iff`, `FracTree.instDecidableEq` |
 | `DecideAtOne.lean` | Def. 44 | `Word.cmpAtOne`, `Word.cmpAtOne_spec` |
 | `DecideAtInfinity.lean` | Def. 17, Prop. 34 | `AddTree.cmpAtInfty`, `AddTree.cmpAtInfty_spec` |
+| `UniformOrder.lean` | Def. 43 | `FracTree.UniformLt`, `FracTree.SmallestLt`, `FracTree.UniformIsSmallest` |
+| `DecideUniform.lean` | Problem 11 | `CTerm.cmpUniform`, `CTerm.cmpUniform_spec`, `FracTree.instDecidableUniformLt` |
 
 ## Paper
 

@@ -37,8 +37,11 @@ public import ArborescentNumbers.PolynomialFunctions
 public import ArborescentNumbers.Difference
 public import ArborescentNumbers.Algorithm.Word
 public import ArborescentNumbers.Algorithm.TreeFraction
+public import ArborescentNumbers.Algorithm.Uniform
 public import ArborescentNumbers.TreeFraction
 public import ArborescentNumbers.Reduction
 public import ArborescentNumbers.DecideEq
 public import ArborescentNumbers.DecideAtOne
 public import ArborescentNumbers.DecideAtInfinity
+public import ArborescentNumbers.UniformOrder
+public import ArborescentNumbers.DecideUniform
