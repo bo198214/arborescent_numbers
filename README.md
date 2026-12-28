@@ -85,6 +85,39 @@ python3 python/arborder.py '1+2' '2+1'
 
 Its tests are in `python/test_arborder.py` and need `mpmath`.
 
+## Test data for the uniform order
+
+Each line in the files of the folder `tests` has the form `f ; g ; result`.
+
+| File | Pairs |
+|---|---|
+| `small-pairs.txt` | all 7750 pairs of the 125 smallest trees |
+| `large-pairs.txt` | 1828 random pairs of larger trees |
+| `open-pairs.txt` | the 28 of these pairs with `f < g` in the uniform order for which no derivation in the smallest order is known |
+
+Compare the results with the program `arborder` (about 80 of the large pairs are not finished within 2 seconds):
+
+```bash
+python3 tests/check_uniform.py
+```
+
+Compare them with the solver Z3, which is independent of `arborder` and decides all pairs (needs `z3-solver`):
+
+```bash
+python3 tests/check_with_z3.py
+```
+
+Search for a derivation of `f < g` in the smallest order, for two trees or for all pairs of a file. This program is not
+verified, but it checks each step of the derivations that it finds:
+
+```bash
+python3 python/derive.py '[2~]~*[2]' '[2~*[2]]'
+```
+
+```bash
+python3 python/derive.py tests/small-pairs.txt
+```
+
 ## Files
 
 All names are in the namespace `Arborescent`. The files are in the folder `ArborescentNumbers`. The thesis' `x ⊕ y` is

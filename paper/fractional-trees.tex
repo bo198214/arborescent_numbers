@@ -1939,7 +1939,7 @@ Theorem~\ref{thm:uniform}(3). The rest is Theorem~\ref{thm:uniform}(1).
 \end{proof}
 
 The number of cases grows quickly with the size of the trees. For 7750 pairs of small trees the program needed at most 22~milliseconds
-for each pair. Of 400 random pairs of larger trees it decided 380 in less than two seconds each.
+for each pair. Of 1828 random pairs of larger trees it decided about 1750 in less than two seconds each.
 
 \subsection{Is the uniform order the smallest order?}\label{sec:conjecture}
 \begin{quote}
@@ -1951,12 +1951,13 @@ the rules of a coppice order and $1<2$.
 \begin{itemize}
 \item Of the 7750 pairs of small trees 1299 are not comparable. For all other 6451 pairs a program found a derivation. So here the two
 orders agree. An example is Proposition~\ref{prop:smallest}(2).
-\item Of 1833 random pairs of larger trees 2 are equal, 557 are not comparable, and for 1245 a derivation was found. For the other 29 pairs $r<_us$ or
+\item Of 1828 random pairs of larger trees 2 are equal, 557 are not comparable, and for 1241 a derivation was found. For the other 28 pairs $r<_us$ or
 $s<_ur$ holds, but the search found no derivation. One of them is $[[1,2]\inv3]\inv[2]<_u[2\inv[3]]$ with $3=[1,1]$. So a
 counterexample is not excluded.
 \end{itemize}
-The derivations were found by an unverified program. For the larger trees the order $<_u$ was computed with the solver Z3; for 27 of the
-29 pairs the verified program gives the same result, and for the other two it was stopped after 45 seconds. This experiment is
+The derivations were found by an unverified program, which also checks each step of them. For the larger trees the order $<_u$ was computed
+with the solver Z3; for 26 of the 28 pairs the verified program gives the same result, and for the other two it was stopped after 45 seconds.
+The pairs and the programs are in the folders \lean{tests} and \lean{python} of the project. This experiment is
 \emph{not} formalised.
 
 We do not have an approach to a proof. The algorithm shows what the difficulty is. Its proof that $r<_us$ distinguishes the cases $u<v$, $u=v$ and
