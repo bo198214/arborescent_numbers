@@ -20,8 +20,7 @@ What is formalised, with the numbers of the thesis:
   are proved to be different, so this does not solve Problem 11.
 - The division binary trees (Definition 23, the initial coppice) are proved to be isomorphic to the functions on
   `ℝ_{>1}` that are generated from `id` by the operation `x ⊕ y = y ^ (y ^ x)`, composition and inversion. As a
-  consequence they have a linear coppice order, which solves Problem 12. This is not in the paper yet; the proof is
-  explained at the beginning of [`DivisionTree.lean`](ArborescentNumbers/DivisionTree.lean).
+  consequence they have a linear coppice order, which solves Problem 12.
 
 The rest of the thesis is not formalised.
 

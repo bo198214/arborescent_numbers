@@ -49,6 +49,7 @@
 \newtheorem{remark}[theorem]{Remark}
 
 \newcommand{\F}{\mathbb{F}}
+\newcommand{\B}{\mathbb{B}^{\circ}}
 \newcommand{\PI}{\mathbb{P}^{\circ}_{I}}
 \newcommand{\Q}{\mathbb{Q}}
 \newcommand{\R}{\mathbb{R}}
@@ -205,7 +206,7 @@ graph is contained in the zero set of a suitable integer polynomial, and that in
 only finitely many fixed points. By Theorem~\ref{H} the first assertion is false and the second one is
 true.
 
-The last two theorems are about computations in $\F$. Every fractional tree can be written as a fraction
+The next two theorems are about computations in $\F$. Every fractional tree can be written as a fraction
 $[a_1,\dots,a_m]\inv[b_1,\dots,b_n]$ whose denominators $a_i$ and numerators $b_j$ are again such
 fractions. A \emph{tree fraction} is an expression of this kind, up to the order of the denominators and
 numerators. Different tree fractions can have the same value in $\F$. A tree fraction is \emph{reduced} if
@@ -236,6 +237,20 @@ that finds out for all $r,s\in\F$ whether $r<_us$, $r=s$, $s<_ur$, or none of th
 Problem~11 of \cite{T} asks whether the smallest order itself is decidable. This does not follow, because the two orders are
 different (Theorem~\ref{thm:different}). So the problem remains open.
 
+The last theorem is about the initial coppice $\B$, without left-commutativity. Its elements are called \emph{division
+binary trees} in \cite{T}. It also consists of functions, but for another operation.
+
+\begin{maintheorem}[on Problem 12 of \cite{T}]\label{V}
+\begin{enumerate}
+\item Let $x\boxplus y=y^{(y^x)}$ for $x,y\in\R_{>1}$. The canonical homomorphism
+$\B\to\U(\R_{>1},\{x\boxplus y\})$ is an isomorphism.
+\item $\B$ has a linear coppice order with $1<2$.
+\end{enumerate}
+\end{maintheorem}
+
+So for the operation $y^{(y^x)}$ the functions satisfy only those equations that hold in every coppice. The second part
+is the answer to Problem~12 of \cite{T}.
+
 \subsection{How the proofs work}
 The main tool for Theorems~\ref{A} and~\ref{C} is a criterion (Theorem~\ref{thm:criterion}): a
 homomorphism from $\F$ to a left-commutative coppice is injective as soon as each element
@@ -259,6 +274,11 @@ are determined by $u$. The algorithms in Theorem~\ref{J} follow from the proofs 
 Theorem~\ref{U} computes the values of all parts of $r$ and $s$ at one point, for all functions $g$ at once. This is a
 question about systems of linear inequalities.
 
+For Theorem~\ref{V} we use that $f\boxplus g=(f\oplus g)\oplus g$ for functions $f,g$ on $\R_{>1}$, where $\oplus$ is the
+addition of $\PI$. By Theorem~\ref{A} the question is then purely algebraic: does the addition $(a\oplus b)\oplus b$ on $\F$
+satisfy additional equations? That it does not is proved by induction as in Theorem~\ref{thm:criterion}. A comparison of the
+sizes, which are quotients of odd numbers, shows which elements can be equal.
+
 \subsection{What Lean checks, and what remains to be checked}
 Lean~\cite{Lean4} guarantees that each theorem follows from the definitions. The project is based on
 the library Mathlib~\cite{mathlib}, contains no unproved assumptions (\lean{sorry}), and uses only the
@@ -268,8 +288,8 @@ in Section~\ref{sec:questions} are not.
 
 What Lean cannot know is whether the definitions express what is meant. This remains to be checked by
 the reader, and it needs only a few definitions. The most important ones are shown in the boxes of
-Sections~\ref{sec:coppices}, \ref{sec:cancel}, \ref{sec:order}, \ref{sec:third}, \ref{sec:infinity}
-and~\ref{sec:smallest}.
+Sections~\ref{sec:coppices}, \ref{sec:cancel}, \ref{sec:order}, \ref{sec:third}, \ref{sec:infinity},
+\ref{sec:smallest} and~\ref{sec:division}.
 
 The file \lean{README.md} of the project describes how to check the proofs on one's own computer.
 
@@ -294,6 +314,7 @@ $\J(R)$, $\iota$ & \lean{SlopeSeries R}, \lean{FracTree.toSlope} & series $aX+bX
 $x^t$, $a\up{i}x$ & \lean{SlopeSeries.rpow x t}, \lean{S.op i a x} & real powers, higher operations \\
 $\BB$, $\CC$ & \lean{Ciu}, \lean{EvalCompletion} & increasing bijections of $\R_{>1}$, completion of $\F$ \\
 $<_u$, $<_{\min}$ & \lean{UniformLt}, \lean{SmallestLt} & uniform order, smallest order with $1<2$ \\
+$\B$, $\F_2$ & \lean{DivTree}, \lean{Twice FracTree} & division binary trees, $\F$ with $(a\oplus b)\oplus b$ \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -2114,6 +2135,161 @@ Theorem~\ref{thm:different} is in the file \lean{SmallestOrder}; the points $P$ 
 instance \lean{FracTree.instDecidableUniformLt}. Proposition~\ref{prop:smallest}(3) is proved by running the algorithm in Lean.
 \end{inlean}
 
+\section{Division binary trees are functions}\label{sec:division}
+
+In this section we prove Theorem~\ref{V}.
+
+\begin{definition}
+$\B$ is the initial coppice: the set of closed terms in $1$, $\oplus$, $\cdot$ and $\inv$ modulo the smallest congruence
+that contains the equations of a coppice. Its elements are called \emph{division binary trees} \cite[Def.~23]{T}.
+\end{definition}
+
+So for every coppice $X$ there is exactly one homomorphism $\B\to X$, the canonical one. The canonical homomorphism
+$\B\to\F$ is surjective, but it is not injective: $1\oplus(2\oplus1)$ and $2\oplus(1\oplus1)$ have the same image, because
+$\F$ is left-commutative. They are different in $\B$, because in the coppice $\Q_+$ with the usual multiplication and the
+addition $a+2b$ the first one has the value $11$ and the second one the value $9$.
+
+\subsection*{Another addition}
+Let $X$ be a coppice. The set $X$ with the same multiplication and the addition
+\[
+  a\boxplus b:=(a\oplus b)\oplus b
+\]
+is again a coppice, which we denote by $X_2$. Multiplication is right-distributive over $\boxplus$, because it is
+right-distributive over $\oplus$.
+
+In the coppice $\BB$ of all increasing bijections of $\R_{>1}$ we have $f\oplus g=g^f$, and therefore
+$f\boxplus g=g^{(g^f)}$. So the subcoppice of $\BB_2$ generated by $\id$ is the set $\U(\R_{>1},\{x\boxplus y\})$ of
+Theorem~\ref{V}. It is contained in $\PI$, and $\pi\colon\F_2\to(\PI)_2$ is an isomorphism by Theorem~\ref{A}. So
+Theorem~\ref{V}(1) follows from the next theorem.
+
+\begin{theorem}\label{thm:division}
+The canonical homomorphism $\tau\colon\B\to\F_2$ is injective.
+\end{theorem}
+
+For the proof let $V=\tau(\B)$. This is a subgroup of $\F$ that contains with $a$ and $b$ also $a\boxplus b$. We continue to
+write $[x]=x\oplus1$ with the addition of $\F$. Then
+\begin{equation}\label{eq:double}
+  x\boxplus1=[[x]],\qquad r\boxplus s=[[rs\inv]]\,s .
+\end{equation}
+
+\begin{lemma}\label{lem:odd}
+\begin{enumerate}
+\item The size of each element of $V$ is a quotient of two odd positive integers.
+\item If $x,p\in V$, then $[x]\,p\notin V$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) The quotients of two odd positive integers form a subgroup of $\Q_+$, and it contains with $q$ also $q+2$. By
+\eqref{eq:double} we have $\abs{r\boxplus s}=(\abs r\abs s^{-1}+2)\abs s$. So the statement is proved by induction.
+
+(2) Let $\abs x=a/b$ with $a$ and $b$ odd. Then $\abs{[x]}=(a+b)/b$ is the quotient of an even and an odd number. So
+$\abs{[x]\,p}$ is also such a quotient, and it is not a quotient of two odd numbers.
+\end{proof}
+
+As in the proof of Theorem~\ref{thm:criterion} we use words. Here the letters are $[[x]]$ and $[[x]]\inv$, where $x$ is
+again a word. A word has a value in $\B$, if $[[x]]$ is read as $x\oplus1$, and a value in $\F$, and $\tau$ maps the first
+value to the second one. By \eqref{eq:double} every element of $\B$ is the value of a word. So the values in $\F$ of the words are
+the elements of $V$.
+
+Let $w=l_1\cdots l_k$ be a word, let $x_i$ be the word inside $l_i$, and let $p_i\in V$ be the value of
+$l_{i+1}\cdots l_k$ in $\F$. From $[[x]]\,p=[x]\,p\oplus p$ we obtain
+\[
+  p_{i-1}=b_i\oplus p_i,\quad b_i:=[x_i]\,p_i\quad(l_i=[[x_i]]),\qquad
+  p_i=a_i\oplus p_{i-1},\quad a_i:=[x_i]\,p_{i-1}\quad(l_i=[[x_i]]\inv).
+\]
+Let $N_w$ be the multiset of the $a_i$ for the negative letters and $P_w$ the multiset of the $b_i$ for the positive
+letters. As in \eqref{eq:NP} it follows that
+\begin{equation}\label{eq:NPdouble}
+  N_w\oplus p_0=[P_w].
+\end{equation}
+By Lemma~\ref{lem:odd}(2) no element of $N_w$ or $P_w$ is in $V$.
+
+\begin{lemma}\label{lem:onebracket}
+If $[x]=[y]\,c$ with $x,y,c\in V$, then $c=1$ and $x=y$.
+\end{lemma}
+
+\begin{proof}
+Let $c$ be the value of the word $w$, and let $N=N_w$ and $P=P_w$. By assumption $x\oplus1=yc\oplus c$. If we add the elements of $N$ on
+both sides, then \eqref{eq:NPdouble} gives
+\[
+  [N\uplus\{x\}]=N\oplus(yc\oplus c)=yc\oplus(N\oplus c)=[P\uplus\{yc\}] .
+\]
+By Proposition~\ref{prop:bracket} we have $N\uplus\{x\}=P\uplus\{yc\}$. Since $x\in V$ is not an element of $P$, it follows that
+$x=yc$. So the assumption says $x\oplus1=x\oplus c$, and $c=1$ because $\F$ is cancellative
+(Theorem~\ref{thm:cancellative}).
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:division}]
+We show by induction on the size of $w$ that a word $w$ with the value $1$ in $\F$ has the value $1$ in $\B$. The size
+is again the total number of letters, including the letters inside letters. Let $w$ be a nonempty word with the value $1$ in
+$\F$. By \eqref{eq:NPdouble} we have $[N_w]=[P_w]$, so $N_w=P_w$ by Proposition~\ref{prop:bracket}. Since $w$ has at least one letter, these multisets are
+not empty. So there are a negative letter $l_i$ and a positive letter $l_j$ with $a_i=b_j$, that is,
+\[
+  [x_i]\,p_{i-1}=[x_j]\,p_j .
+\]
+By Lemma~\ref{lem:onebracket} with $c=p_jp_{i-1}\inv$ we have $p_j=p_{i-1}$, and $x_i$ and $x_j$ have the same value
+in $\F$. The word $x_i\inv x_j$ is smaller than $w$ and has the value $1$ in $\F$. By induction $x_i$ and $x_j$ have
+the same value in $\B$, so there $l_i$ and $l_j$ are inverse to each other.
+
+\emph{Case $j<i$.} Let $w=u\,l_j\,v\,l_i\,t$. Then $p_j=vp_{i-1}$, so $v$ has the value $1$ in $\F$. Hence also $ut$ has the value
+$1$ in $\F$. By induction $v$ and $ut$ have the value $1$ in $\B$, and so has $w$.
+
+\emph{Case $i<j$.} Let $w=u\,l_i\,v\,l_j\,t$. Then $p_{i-1}=l_ivl_jp_j$, so $l_ivl_j$ has the value $1$ in $\F$, and hence also $v$
+and $ut$. We conclude as in the first case.
+
+Now let $\tau(r)=\tau(s)$. Then $rs\inv$ is the value of a word that has the value $1$ in $\F$, so $rs\inv=1$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{V}]
+Part (1) has been reduced to Theorem~\ref{thm:division}. For (2) let $<$ be a linear coppice order on $\F$ with $1<2$, for example $<_1$. If
+$a<b$, then
+\[
+  (a\oplus c)\oplus c<(b\oplus c)\oplus c,\qquad
+  (c\oplus a)\oplus a<(c\oplus b)\oplus a<(c\oplus b)\oplus b .
+\]
+So $<$ is also a linear coppice order on $\F_2$. Since $\tau$ is an injective homomorphism, $r<s:\Leftrightarrow\tau(r)<\tau(s)$
+defines a linear coppice order on $\B$. Finally $1<1\oplus1<(1\oplus1)\oplus1=1\boxplus1$ in $\F$, so $1<2$ in $\B$.
+\end{proof}
+
+\begin{remark}
+The functions in $\U(\R_{>1},\{x\boxplus y\})$ belong to $\PI$. So by Theorem~\ref{G} two different ones agree at only
+finitely many points, although they satisfy no equations besides those of a coppice.
+The order $<_\infty$ gives another linear coppice order on $\B$ with $1<2$. The two orders are different: the
+trees $1\oplus2$ and $2\oplus1$ belong to the functions $h^{(h^x)}$ and $x^{(x^h)}$ with $h(x)=x^{(x^x)}$.
+In logarithmic coordinates the expansions at $1$ begin with $X+2X^2$ and $X+X^2$, so the first function is larger close to $1$. For large
+$x$ the second one is larger. So for $\B$ the number of linear coppice orders with $1<2$, which Problem~14 of \cite{T} asks for, is
+at least two. This remark is \emph{not} formalised.
+\end{remark}
+
+\begin{inlean}
+The file is \lean{DivisionTree}. The definition of \lean{DivTree} is that of \lean{FracTree} without the equation of
+left-commutativity, and the universal property is \lean{DivTree.existsUnique\_hom}. The coppice $X_2$ is \lean{Twice X}. The value of a
+word in $\F$ is \lean{Word.evt}, the multisets $N_w$ and $P_w$ are \lean{Word.tneg} and \lean{Word.tpos}, and equation~\eqref{eq:NPdouble} is
+\lean{Word.shift\_tneg}. The induction is \lean{Word.evc\_eq\_one}. The set
+$\U(\R_{>1},\{x\boxplus y\})$ is defined word for word as in \cite[Def.~21]{T}:
+\begin{leancode}[fontsize=\scriptsize]
+def R1.op (x y : R1) : R1 := R1.pow y (R1.pow y x)
+
+inductive OpFun : (R1 → R1) → Prop
+  | id : OpFun id
+  | op {f g} : OpFun f → OpFun g → OpFun fun x => R1.op (f x) (g x)
+  | comp {f g} : OpFun f → OpFun g → OpFun (f ∘ g)
+  | inv {f g} : OpFun f → Function.LeftInverse g f → Function.RightInverse g f → OpFun g
+\end{leancode}
+The function of a division binary tree is \lean{DivTree.toFun}. Theorem~\ref{V}(1) consists of the following statements: \lean{toFun}
+respects the operations (\lean{toFun\_one}, \lean{toFun\_add}, \lean{toFun\_mul}, \lean{toFun\_inv}), and
+\begin{leancode}
+theorem toFun_injective : Function.Injective toFun
+
+theorem exists_toFun_iff (f : R1 → R1) : (∃ r, toFun r = f) ↔ OpFun f
+\end{leancode}
+Theorem~\ref{V}(2) is
+\begin{leancode}[fontsize=\scriptsize]
+theorem problem12 : ∃ r : DivTree → DivTree → Prop, IsLinearCoppiceOrder r ∧ r 1 (1 + 1)
+\end{leancode}
+\end{inlean}
+
 \section{Open questions}\label{sec:questions}
 
 \begin{enumerate}
@@ -2139,7 +2315,8 @@ bilateral completion. We have only treated two topologies on $\F$.
 \item \emph{The initial coppice.} In Conjecture~20 of \cite{T} not only $\F$ but also the initial
 coppice (without left-commutativity) should be embeddable into a higher operations coppice with
 $H_i=H_4$ for all $i\ge5$. This part is open. The coppice $\CC$ is not sufficient, because all its
-subcoppices are left-commutative.
+subcoppices are left-commutative. By Theorem~\ref{thm:division} the initial coppice is contained in $\F_2$, but the
+higher operations of $\CC$ belong to the addition $\oplus$ and not to $\boxplus$.
 
 \item \emph{A correct form of Conjecture~2.} By Theorem~\ref{H} an integer polynomial does not determine
 a function in $\U(\R_+,\{x+y,xy\})$. We expect that every such function $f$ satisfies $P(x,f(x))=0$ with
@@ -2244,6 +2421,11 @@ Proposition~\ref{prop:cancel} & \lean{IsCoppiceOrder.le\_of\_swap}, \lean{lt\_of
 Lemma~\ref{lem:cut} & \lean{Uniform.mem\_cone\_cut\_nonneg}, \lean{Uniform.mem\_cone\_cut\_eq} & \lean{DecideUniform} \\
 Lemma~\ref{lem:prune} & \lean{Uniform.cone\_prune} & \lean{DecideUniform} \\
 Theorem~\ref{U} & \lean{CTerm.cmpUniform\_spec}, \lean{FracTree.instDecidableUniformLt} & \lean{DecideUniform} \\
+Lemma~\ref{lem:odd} & \lean{Word.oddQ\_evt}, \lean{Word.not\_oddQ} & \lean{DivisionTree} \\
+Lemma~\ref{lem:onebracket} & \lean{Word.eq\_one\_of\_bracket} & \lean{DivisionTree} \\
+Theorem~\ref{thm:division} & \lean{DivTree.lift\_twice\_injective} & \lean{DivisionTree} \\
+Theorem~\ref{V} & \lean{DivTree.toFun\_injective}, \lean{DivTree.exists\_toFun\_iff}, \lean{problem12}
+  & \lean{DivisionTree} \\
 \end{longtable}}
 
 \begin{thebibliography}{9}\small
