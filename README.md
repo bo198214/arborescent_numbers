@@ -21,6 +21,8 @@ What is formalised, with the numbers of the thesis:
 - The division binary trees (Definition 23, the initial coppice) are proved to be isomorphic to the functions on
   `ℝ_{>1}` that are generated from `id` by the operation `x ⊕ y = y ^ (y ^ x)`, composition and inversion. As a
   consequence they have a linear coppice order, which solves Problem 12.
+- The cancellation algorithm for words (Section 5.2) is proved to be correct: two division binary trees are equal if and
+  only if their cancelled words are equal. It can be [run](#the-program-arborder), too.
 
 The rest of the thesis is not formalised.
 
@@ -65,7 +67,21 @@ Reduce a tree fraction (the result is `[1]~[1,1]`):
 lake exe arborder '[1]~*(1+2)'
 ```
 
-Without trees as arguments the program reads lines of the form `f ; g` or `f` from the standard input, also with `-u`.
+With `-d` the trees are division binary trees, i.e. `+` is not left-commutative. Are two of them equal (the result is
+`1+(2+1) != 2+2`; as fractional trees they are equal)?
+
+```bash
+lake exe arborder -d '1+(2+1)' '2+2'
+```
+
+Cancel the word of a division binary tree (the result is `[[1]~]`):
+
+```bash
+lake exe arborder -d '(1+2)*2~'
+```
+
+Without trees as arguments the program reads lines of the form `f ; g` or `f` from the standard input, also with `-u`
+or `-d`.
 
 | Syntax | Meaning |
 |---|---|
@@ -171,6 +187,7 @@ All names are in the namespace `Arborescent`. The files are in the folder `Arbor
 | `SmallestOrder.lean` | Def. 43, Problem 11 | `FracTree.not_uniformIsSmallest`, `FracTree.smallestLt_bracket_four` |
 | `DecideUniform.lean` | | `CTerm.cmpUniform`, `CTerm.cmpUniform_spec`, `FracTree.instDecidableUniformLt` |
 | `DivisionTree.lean` | Def. 21, 23, Problem 12 | `DivTree`, `DivTree.toFun`, `DivTree.toFun_injective`, `DivTree.exists_toFun_iff`, `problem12` |
+| `CancelledWord.lean` | Def. 25–27, Prop. 53 | `Word.IsCancelled`, `Word.red_eq_red_iff`, `DivTree.existsUnique_isCancelled`, `DivTree.equivCancelled` |
 
 ## Paper
 

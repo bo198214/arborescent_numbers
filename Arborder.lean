@@ -10,8 +10,10 @@ import ArborescentNumbers.Algorithm.Uniform
     lake exe arborder '1+2' '2+1'          compares two fractional trees at 1 and at infinity
     lake exe arborder '[1]~*(1+2)'         cancels: prints the reduced tree fraction
     lake exe arborder -u '1+2' '2+1'       compares two fractional trees in the uniform order
+    lake exe arborder -d '1+(2+1)' '2+2'   are two division binary trees equal?
+    lake exe arborder -d '(1+2)*2~'        prints the cancelled word of a division binary tree
     lake exe arborder < file.txt           the same for the lines `f ; g` and `f` of a file
-    lake exe arborder -u < file.txt        (with `-u` for the uniform order)
+    lake exe arborder -u < file.txt        (with `-u` for the uniform order, `-d` for division binary trees)
 
 Syntax: `1`, `2` (which is `1 + 1`), `f + g`, `f * g`, the inverse `f~`, the bracket
 `[f, g] = f + (g + 1)`, and parentheses.  `+` is not associative, so `f + g + h` is refused.
@@ -20,10 +22,14 @@ The order at infinity is only computed for trees without inverses; for other tre
 equal, the program says that it does not compare them.  The uniform order is a partial order; `<>` means
 that the trees are not comparable.
 
-The reduced tree fraction and every answer for the equality, for the order at 1, for the order at infinity
+With `-d` the terms are division binary trees, i.e. elements of the initial coppice, in which `+` is not
+left-commutative.  Two of them are equal if and only if their cancelled words are equal.  A cancelled word is printed as
+a product `[x]*[y]~*…` of the letters `[x] = x + 1` and `[x]~`, where `x` is again such a word.
+
+The reduced tree fraction, the cancelled word and every answer for the equality, for the order at 1, for the order at infinity
 and for the uniform order are proved to be correct (`CTerm.toFracList_spec`, `Word.isOne_iff`,
-`Word.compareAtOne?_spec`, `AddTree.cmpAtInfty_spec`, `CTerm.cmpUniform_spec`); this does not cover the parser
-and the output in this file.  The order at 1 is decidable (`Word.cmpAtOne_spec`), but this program stops after
+`Word.compareAtOne?_spec`, `AddTree.cmpAtInfty_spec`, `CTerm.cmpUniform_spec`, `CTerm.drel_iff`); this does not
+cover the parser and the output in this file.  The order at 1 is decidable (`Word.cmpAtOne_spec`), but this program stops after
 1024 coefficients.
 -/
 
@@ -101,6 +107,17 @@ where
       let u := go r
       if s then (u.1, join (go x) :: u.2) else (join (go x) :: u.1, u.2)
 
+/-- Print a word as a product of letters `[x]` and `[x]~`. -/
+def showWord (w : Word) : String := join (go w)
+where
+  join (l : List String) : String := if l.isEmpty then "1" else "*".intercalate l
+  go : Word → List String
+    | .nil => []
+    | .cons s x w => ("[" ++ join (go x) ++ "]" ++ (if s then "" else "~")) :: go w
+
+/-- Equality of division binary trees. -/
+def showDivision (f g : CTerm) : String := if f.toWord.red = g.toWord.red then "=" else "!="
+
 def showOrder : Option Ordering → String
   | some .lt => "<"
   | some .eq => "="
@@ -128,12 +145,17 @@ def report (place f g reason : String) : Option Ordering → IO Unit
 
 public def main (args : List String) : IO UInt32 := do
   let uniform := args.head? == some "-u"
-  match if uniform then args.tail else args with
+  let division := args.head? == some "-d"
+  let normal (x : CTerm) := if division then showWord x.toWord.red else showFrac x.toFracList
+  match if uniform || division then args.tail else args with
   | [f, g] =>
     match parse f, parse g with
     | .ok x, .ok y =>
       if uniform then
         IO.println s!"{f} {showUniform x y} {g}"
+        return 0
+      if division then
+        IO.println s!"{f} {showDivision x y} {g}"
         return 0
       let (a, b) := orders x y
       report "1:       " f g "the first 1024 coefficients are equal" a
@@ -142,7 +164,7 @@ public def main (args : List String) : IO UInt32 := do
     | .error e, _ | _, .error e => IO.eprintln e; return 1
   | [f] =>
     match parse f with
-    | .ok x => IO.println (showFrac x.toFracList); return 0
+    | .ok x => IO.println (normal x); return 0
     | .error e => IO.eprintln e; return 1
   | [] =>
     let stdin ← IO.getStdin
@@ -153,7 +175,7 @@ public def main (args : List String) : IO UInt32 := do
         match parse f, parse g with
         | .ok x, .ok y =>
           let t0 ← IO.monoMsNow
-          let result := if uniform then showUniform x y else
+          let result := if uniform then showUniform x y else if division then showDivision x y else
             let (a, b) := orders x y
             s!"{showOrder a} ; {showOrder b}"
           IO.println s!"{f.trimAscii} ; {g.trimAscii} ; {result} ; {(← IO.monoMsNow) - t0} ms"
@@ -162,9 +184,9 @@ public def main (args : List String) : IO UInt32 := do
       | [f] =>
         unless f.isEmpty do
           match parse f with
-          | .ok x => IO.println s!"{f} ; {showFrac x.toFracList}"; (← IO.getStdout).flush
+          | .ok x => IO.println s!"{f} ; {normal x}"; (← IO.getStdout).flush
           | .error e => IO.eprintln e; return 1
       | _ => pure ()
       line ← stdin.getLine
     return 0
-  | _ => IO.eprintln "usage: arborder [-u] f g   or   arborder f   or   arborder [-u] < file.txt"; return 1
+  | _ => IO.eprintln "usage: arborder [-u|-d] f g   or   arborder [-d] f   or   arborder [-u|-d] < file.txt"; return 1

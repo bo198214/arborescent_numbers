@@ -68,6 +68,7 @@
 \newcommand{\frc}[2]{\langle #1\mid#2\rangle}
 \newcommand{\val}[1]{\overline{#1}}
 \newcommand{\red}{\operatorname{red}}
+\newcommand{\can}{\operatorname{can}}
 \newcommand{\spanZ}[1]{\langle #1\rangle_{\Z}}
 \newcommand{\lean}[1]{\texttt{#1}}
 \DeclareMathOperator{\Der}{Der}
@@ -249,7 +250,8 @@ $\B\to\U(\R_{>1},\{x\boxplus y\})$ is an isomorphism.
 \end{maintheorem}
 
 So for the operation $y^{(y^x)}$ the functions satisfy only those equations that hold in every coppice. The second part
-is the answer to Problem~12 of \cite{T}.
+is the answer to Problem~12 of \cite{T}. The equality in $\B$ is decided by an algorithm of \cite{T} that cancels
+neighbouring inverse letters of a word (Theorem~\ref{thm:cancelled}).
 
 \subsection{How the proofs work}
 The main tool for Theorems~\ref{A} and~\ref{C} is a criterion (Theorem~\ref{thm:criterion}): a
@@ -2262,8 +2264,68 @@ $x$ the second one is larger. So for $\B$ the number of linear coppice orders wi
 at least two. This remark is \emph{not} formalised.
 \end{remark}
 
+\subsection*{Cancelled words}
+The equality in $\B$ is easier to decide than the equality in $\F$. We use the words from the proof of
+Theorem~\ref{thm:criterion}, with their values in $\B$: the letters are $[x]$ and $[x]\inv$, where $x$ is a word, and $[x]$ has the
+value $x\oplus1$. We write $1$ for the empty word. Two letters are inverse to each other if they are $[x]$ and $[x]\inv$ with
+the same word $x$. A word is \emph{cancelled} if on no level two neighbouring letters are inverse to each other
+\cite[Def.~25--27]{T}.
+
+Let $l$ be a letter and $v$ a cancelled word. Let $l\cdot v$ be the word $v$ without its first letter if this letter is
+inverse to $l$, and otherwise the word $lv$. The following recursion transforms every word $w$ into a cancelled word $\can(w)$:
+\[
+  \can(1)=1,\qquad \can([x]\,w)=[\can(x)]\cdot\can(w),\qquad \can([x]\inv\,w)=[\can(x)]\inv\cdot\can(w).
+\]
+
+\begin{theorem}[{\cite[Prop.~53]{T}}]\label{thm:cancelled}
+Two words $u$ and $v$ have the same value in $\B$ if and only if $\can(u)=\can(v)$. So every division binary tree is the value of
+exactly one cancelled word, and the equality in $\B$ is decidable.
+\end{theorem}
+
+\begin{proof}
+Clearly $\can(w)$ has the same value as $w$. This is one direction. For the other one we first note that
+\begin{equation}\label{eq:lcancel}
+  l\inv\cdot(l\cdot v)=v
+\end{equation}
+for each cancelled word $v$ and each letter $l$ whose inside is cancelled. This is clear if $v$ does not begin with $l\inv$. If $v=l\inv v'$, then $l\cdot v=v'$. Since $v$ is
+cancelled, $v'$ does not begin with $l$, so $l\inv\cdot v'=l\inv v'=v$.
+
+For cancelled words $u=l_1\cdots l_k$ and $v$ let $u*v=l_1\cdot(l_2\cdot(\cdots(l_k\cdot v)\cdots))$. By induction on the number of letters
+of $u$ we obtain from \eqref{eq:lcancel}
+\begin{equation}\label{eq:canprod}
+  \can(uv)=\can(u)*\can(v),\qquad \can(u\inv uv)=\can(v)=\can(uu\inv v)
+\end{equation}
+for all words $u,v$. In particular $\can(u)$ and $\can(v)$ determine $\can(uv)$. Moreover $\can(u)$ determines $\can(u\inv)$: if $\can(u)=\can(v)$,
+then
+\[
+  \can(u\inv)=\can(u\inv vv\inv)=\can(u\inv uv\inv)=\can(v\inv).
+\]
+
+A term $t$ in $1$, $\oplus$, $\cdot$ and $\inv$ has a word $w_t$, given by $w_1=1$, $w_{r\oplus s}=[w_rw_s\inv]\,w_s$, $w_{rs}=w_rw_s$ and
+$w_{r\inv}=w_r\inv$. We show that $\can(w_t)$ depends only on the value of $t$ in $\B$. By the last paragraph $\can(w_r)$ and $\can(w_s)$
+determine $\can(w_{r\oplus s})$, $\can(w_{rs})$ and $\can(w_{r\inv})$. So we only have to consider the equations of a coppice. The group
+axioms are clear by \eqref{eq:canprod}. The words of $(r\oplus s)\,t$ and $rt\oplus st$ are
+\[
+  [w_rw_s\inv]\,w_sw_t\qquad\text{and}\qquad[w_rw_tw_t\inv w_s\inv]\,w_sw_t ,
+\]
+and by \eqref{eq:canprod} they lead to the same cancelled word.
+
+If we write a word $u$ as a term $t$, with $x\oplus1$ for $[x]$, then $\can(w_t)=\can(u)$. So $\can(u)$ depends only on the value of $u$
+in $\B$.
+\end{proof}
+
+By the theorem $\B$ can be identified with the set of cancelled words. The multiplication is then $u*v$, and $x\oplus1$ is the word with the
+only letter $[x]$.
+
+In $\F$ this is not sufficient. For example, the cancelled words of $1\oplus(2\oplus1)$ and $2\oplus(1\oplus1)$ are
+\[
+  \bigl[\,[[1]]\inv\,\bigr]\,[[1]]\qquad\text{and}\qquad[1]\,[1].
+\]
+They are different, but have the same value in $\F$. There the cancelling only makes the words smaller, before the algorithm of Theorem~\ref{thm:words}
+looks for a bijection between the letters.
+
 \begin{inlean}
-The file is \lean{DivisionTree}. The definition of \lean{DivTree} is that of \lean{FracTree} without the equation of
+The files are \lean{DivisionTree} and \lean{CancelledWord}. The definition of \lean{DivTree} is that of \lean{FracTree} without the equation of
 left-commutativity, and the universal property is \lean{DivTree.existsUnique\_hom}. The coppice $X_2$ is \lean{Twice X}. The value of a
 word in $\F$ is \lean{Word.evt}, the multisets $N_w$ and $P_w$ are \lean{Word.tneg} and \lean{Word.tpos}, and equation~\eqref{eq:NPdouble} is
 \lean{Word.shift\_tneg}. The induction is \lean{Word.evc\_eq\_one}. The set
@@ -2288,6 +2350,18 @@ Theorem~\ref{V}(2) is
 \begin{leancode}[fontsize=\scriptsize]
 theorem problem12 : ∃ r : DivTree → DivTree → Prop, IsLinearCoppiceOrder r ∧ r 1 (1 + 1)
 \end{leancode}
+
+In \lean{CancelledWord} the words are those of the type \lean{Word}, with the value \lean{Word.evc} in a coppice. The word $\can(w)$
+is \lean{Word.red}, the words $l\cdot v$ and $u*v$ are \lean{Word.rcons} and \lean{Word.rapp}, and $w_t$ is \lean{CTerm.toWord}.
+Equation~\eqref{eq:lcancel} is \lean{Word.rcons\_not\_rcons}, and the equations \eqref{eq:canprod} are \lean{Word.red\_append},
+\lean{Word.red\_inv\_append} and \lean{Word.red\_append\_inv}. Theorem~\ref{thm:cancelled} is
+\begin{leancode}[fontsize=\scriptsize]
+theorem Word.red_eq_red_iff (u v : Word) : red u = red v ↔ evc DivTree u = evc DivTree v
+
+theorem DivTree.existsUnique_isCancelled (r : DivTree) : ∃! w, IsCancelled w ∧ evc DivTree w = r
+\end{leancode}
+together with the instance \lean{DivTree.instDecidableEq}. The bijection between $\B$ and the cancelled words is
+\lean{DivTree.equivCancelled}. The program \lean{arborder} runs the algorithm with the option \lean{-d}.
 \end{inlean}
 
 \section{Open questions}\label{sec:questions}
@@ -2426,6 +2500,8 @@ Lemma~\ref{lem:onebracket} & \lean{Word.eq\_one\_of\_bracket} & \lean{DivisionTr
 Theorem~\ref{thm:division} & \lean{DivTree.lift\_twice\_injective} & \lean{DivisionTree} \\
 Theorem~\ref{V} & \lean{DivTree.toFun\_injective}, \lean{DivTree.exists\_toFun\_iff}, \lean{problem12}
   & \lean{DivisionTree} \\
+Theorem~\ref{thm:cancelled} & \lean{Word.red\_eq\_red\_iff}, \lean{DivTree.existsUnique\_isCancelled},
+  \lean{DivTree.instDecidableEq} & \lean{CancelledWord} \\
 \end{longtable}}
 
 \begin{thebibliography}{9}\small
